@@ -564,6 +564,52 @@ void __attribute__((interrupt())) TC1_Handler(void) {
     }
 }
 
+// ===== DP2 C3: terminal status snapshot (read-only view of DP1 state) =====
+#define DISPLAY_POT_HYST_CODES  26U  // ~21 mV, same as B3 hysteresis; stops x flickering
+
+static uint16_t display_pot_adc = 0U;
+static uint8_t  display_pot_valid = 0U;
+static uint16_t display_fx_x10 = 0U;  // f(x) as RPM x10
+static rm_status_t remote_status;
+
+// C3.4: remember the pot reading (x) and the speed it maps to (f(x)).
+static void RemoteStatus_UpdatePot(uint16_t adc, uint16_t fx_speed_x10) {
+    if (!display_pot_valid ||
+        (adc >= display_pot_adc + DISPLAY_POT_HYST_CODES) ||
+        (adc + DISPLAY_POT_HYST_CODES <= display_pot_adc)) {
+        display_pot_adc = adc;
+        display_pot_valid = 1U;
+    }
+    display_fx_x10 = fx_speed_x10;
+}
+
+static rm_dir_t RemoteStatus_Dir(motor_direction_t d) {
+    if (d == DIR_CLOCKWISE) return RM_DIR_CW;
+    if (d == DIR_COUNTERCLOCKWISE) return RM_DIR_CCW;
+    return RM_DIR_OFF;
+}
+
+// C3.1-C3.6: copy DP1 state into the snapshot shown by the terminal.
+static void RemoteStatus_Build(rm_status_t *st) {
+    motor_direction_t act = active_direction;
+    uint16_t ramp = ramped_speed_x10;
+
+    st->mode = (operating_mode == STATE_TRIPPED) ? RM_MODE_TRIPPED : RM_MODE_LOCAL;
+    st->dir_setpoint = RemoteStatus_Dir(requested_direction);
+    st->trip_reason = (operating_mode == STATE_TRIPPED) ? RM_TRIP_EXTERNAL : RM_TRIP_NONE;
+    st->user_x_pct = (uint8_t)(((uint32_t)display_pot_adc * 100UL + ADC_MAX / 2U) / ADC_MAX);
+    st->user_fx_rpm_x10 = display_fx_x10;
+    st->user_fx_pct = (uint8_t)(((uint32_t)display_fx_x10 * 100UL + MAX_SPEED_X10 / 2U) / MAX_SPEED_X10);
+    if (act == DIR_COUNTERCLOCKWISE) {
+        st->ramped_rpm_x10 = (int16_t)ramp;       // + = CCW (C3.5)
+    } else if (act == DIR_CLOCKWISE) {
+        st->ramped_rpm_x10 = (int16_t)(-(int16_t)ramp);
+    } else {
+        st->ramped_rpm_x10 = 0;
+    }
+    st->actual_dir = step_output_active ? RemoteStatus_Dir(act) : RM_DIR_OFF;
+}
+
 // Main loop: initialize safely, then process button events and speed requests.
 int main(void) {
     uint32_t next_ms;
@@ -619,6 +665,7 @@ int main(void) {
 
             adc = PotADC_Read();
             pot_speed_target_x10 = Potentiometer_TargetSpeed(adc);
+            RemoteStatus_UpdatePot(adc, pot_speed_target_x10);   // DP2 C3 display
 
             next_ms = elapsed_ms;
             while ((uint32_t)(next_ms - last_ramp_ms) >= RAMP_INTERVAL_MS) {
@@ -632,8 +679,15 @@ int main(void) {
             ramped_speed_x10 = 0U;
             pot_speed_target_x10 = 0U;
             last_ramp_ms = elapsed_ms;
+
+            // DP2 C3: keep the displayed user setpoint live outside Local mode.
+            // Display only -- pot_speed_target_x10 stays 0 here.
+            adc = PotADC_Read();
+            RemoteStatus_UpdatePot(adc, Potentiometer_TargetSpeed(adc));
         }
-        RemoteMonitor_Poll();   // DP2 C1: non-blocking Ctrl+E handling
+
+        RemoteStatus_Build(&remote_status);
+        RemoteMonitor_Poll(elapsed_ms, &remote_status);   // DP2 C1-C3: terminal service
     }
 }
 //DRV.DIR 0/1

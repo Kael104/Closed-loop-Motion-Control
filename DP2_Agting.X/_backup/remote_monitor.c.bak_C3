@@ -1,0 +1,182 @@
+/*
+ * remote_monitor.c
+ * EEE 158 DP2 - Remote monitoring terminal (Group C). Current scope: C1 + C2.
+ * Banner layout adapted from the EEE 158 Module 5 USART sample project.
+ * Pure ASCII (a subset of UTF-8), so it renders correctly with a UTF-8
+ * terminal (C1.2) regardless of MPLAB's source-file encoding.
+ *
+ * C2 terminal-presence rules:
+ *   - Absent after reset; while absent NOTHING is transmitted.
+ *   - Absent: every byte except Ctrl+E is discarded.
+ *   - Ctrl+E (any time) -> present, timeout restarted, full refresh.
+ *   - Present: any key restarts the 15 s timeout.
+ *   - 15 s with no key while present -> absent (queued output is dropped).
+ */
+#include <stdint.h>
+#include <stdbool.h>
+#include "remote_monitor.h"
+#include "remote_usart.h"
+
+#define RM_KEY_CTRL_E        0x05     // ASCII ENQ, sent by Ctrl+E
+#define RM_RX_BYTES_PER_POLL 16U      // bound work per main-loop pass
+#define RM_ABSENT_TIMEOUT_MS 15000UL  // C2
+
+// Test aid for C2: a "seconds until absent" line that updates once per
+// second while the terminal is present. It freezes when the terminal goes
+// absent (proof that nothing more is sent). Set to 0 to remove it.
+#define RM_SHOW_ABSENCE_COUNTDOWN 1
+
+// Screen rows (1-based) below the banner
+#define RM_ROW_COUNTDOWN     "18"
+
+// ESC[0m reset attributes, ESC[2J clear screen, ESC[H cursor home
+static const char rm_banner[] =
+    "\033[0m\033[2J\033[H"
+    "+----------------------------------------------------------------+\r\n"
+    "| EEE 158: Electrical and Electronics Engineering Laboratory V   |\r\n"
+    "| Design Project 2: Closed-loop Stepper Motor Control            |\r\n"
+    "|                                                                |\r\n"
+    "| Remote Monitoring Terminal                                     |\r\n"
+    "|                                                                |\r\n"
+    "| Author:  AGTING, Karl                                          |\r\n"
+    "|                                                                |\r\n"
+    "| Link:    115200 baud, 8 data bits, odd parity, 2 stop bits,    |\r\n"
+    "|          no flow control (8-O-2)                               |\r\n"
+    "+----------------------------------------------------------------+\r\n"
+    "| Press Ctrl+E at any time to refresh this screen.               |\r\n"
+    "| No key for 15 s -> terminal deemed absent: output stops and    |\r\n"
+    "| only Ctrl+E is accepted until it is pressed again.             |\r\n"
+    "+----------------------------------------------------------------+\r\n"
+    "\r\n"
+    "Refreshes since reset: ";
+
+// Build fails here if the banner (+ count line + countdown line) can no
+// longer fit in the TX ring; otherwise a refresh would wait forever.
+_Static_assert((sizeof(rm_banner) - 1U) + 16U + 48U <= (REMOTE_USART_TX_SIZE - 1U),
+               "rm_banner too large for the USART TX ring");
+
+static bool     rm_present          = false;  // C2.2: absent at reset
+static uint32_t rm_last_key_ms      = 0U;
+static uint8_t  rm_refresh_pending  = 0U;
+static uint32_t rm_refresh_count    = 0U;
+#if RM_SHOW_ABSENCE_COUNTDOWN
+static uint8_t  rm_countdown_shown  = 0xFFU;  // 0xFF = must redraw
+#endif
+
+static uint16_t rm_utoa(uint32_t v, char *out)
+{
+    char tmp[10];
+    uint16_t n = 0U, i;
+
+    do {
+        tmp[n++] = (char)('0' + (v % 10UL));
+        v /= 10UL;
+    } while ((v != 0UL) && (n < sizeof(tmp)));
+    for (i = 0U; i < n; i++) out[i] = tmp[n - 1U - i];
+    return n;
+}
+
+// Returns false (nothing queued) if the TX ring lacks room; retried next pass.
+static bool rm_send_full_refresh(void)
+{
+    char tail[16];
+    uint16_t n;
+    uint16_t banner_len = (uint16_t)(sizeof(rm_banner) - 1U);
+
+    n = rm_utoa(rm_refresh_count + 1UL, tail);
+    tail[n++] = '\r';
+    tail[n++] = '\n';
+
+    if (RemoteUsart_TxFree() < (uint16_t)(banner_len + n)) return false;
+
+    (void)RemoteUsart_Write(rm_banner, banner_len);
+    (void)RemoteUsart_Write(tail, n);
+    rm_refresh_count++;
+#if RM_SHOW_ABSENCE_COUNTDOWN
+    rm_countdown_shown = 0xFFU;   // screen was cleared -> redraw line
+#endif
+    return true;
+}
+
+#if RM_SHOW_ABSENCE_COUNTDOWN
+// Rewrites only the countdown line, and only when the value changes.
+static void rm_update_countdown(uint32_t now_ms)
+{
+    static const char prefix[] = "\033[" RM_ROW_COUNTDOWN ";1H\033[2K"
+                                 "Terminal deemed absent in: ";
+    char line[sizeof(prefix) + 8];
+    uint32_t elapsed = now_ms - rm_last_key_ms;
+    uint32_t left_ms = (elapsed < RM_ABSENT_TIMEOUT_MS) ? (RM_ABSENT_TIMEOUT_MS - elapsed) : 0UL;
+    uint8_t  secs    = (uint8_t)((left_ms + 999UL) / 1000UL);   // round up: 15..1
+    uint16_t n, i;
+
+    if (secs == rm_countdown_shown) return;
+
+    for (i = 0U; i < (uint16_t)(sizeof(prefix) - 1U); i++) line[i] = prefix[i];
+    n = (uint16_t)(sizeof(prefix) - 1U);
+    n = (uint16_t)(n + rm_utoa(secs, &line[n]));
+    line[n++] = ' ';
+    line[n++] = 's';
+
+    if (RemoteUsart_Write(line, n)) rm_countdown_shown = secs;  // else retry later
+}
+#endif
+
+static void rm_go_present(uint32_t now_ms)
+{
+    rm_present = true;
+    rm_last_key_ms = now_ms;
+    RemoteUsart_SetTxAllowed(true);
+}
+
+static void rm_go_absent(void)
+{
+    rm_present = false;
+    rm_refresh_pending = 0U;
+    RemoteUsart_SetTxAllowed(false);   // flushes anything still queued
+}
+
+void RemoteMonitor_Init(void)
+{
+    rm_present = false;
+    rm_last_key_ms = 0U;
+    rm_refresh_pending = 0U;
+    rm_refresh_count = 0U;
+    RemoteUsart_Init();                // TX starts blocked (absent)
+}
+
+void RemoteMonitor_Poll(uint32_t now_ms)
+{
+    uint16_t budget = RM_RX_BYTES_PER_POLL;
+    int16_t c;
+
+    // 1. Timeout check first, so a stale "present" never transmits.
+    if (rm_present && ((uint32_t)(now_ms - rm_last_key_ms) >= RM_ABSENT_TIMEOUT_MS)) {
+        rm_go_absent();
+    }
+
+    // 2. Received keys
+    while ((budget-- > 0U) && ((c = RemoteUsart_ReadByte()) >= 0)) {
+        if (c == RM_KEY_CTRL_E) {
+            rm_go_present(now_ms);           // C2.3: Ctrl+E any time
+            rm_refresh_pending = 1U;
+        } else if (rm_present) {
+            rm_last_key_ms = now_ms;         // C2.3: any key restarts timeout
+            // (C3/D keys will be dispatched here later)
+        } else {
+            // Absent: only Ctrl+E is recognised; discard
+        }
+    }
+
+    // 3. Output (only while present)
+    if (!rm_present) return;
+
+    if (rm_refresh_pending) {
+        if (rm_send_full_refresh()) rm_refresh_pending = 0U;
+        else return;                         // wait for TX space
+    }
+
+#if RM_SHOW_ABSENCE_COUNTDOWN
+    rm_update_countdown(now_ms);
+#endif
+}

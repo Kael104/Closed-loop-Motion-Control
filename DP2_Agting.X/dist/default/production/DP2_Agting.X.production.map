@@ -1,9 +1,9 @@
 Archive member included to satisfy reference by file (symbol)
 
 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
-                              C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o (__pic32c_data_initialization)
+                              C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o (__pic32c_data_initialization)
 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
-                              C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o (__libc_init_array)
+                              C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o (__libc_init_array)
 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
                               C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o) (__progname_full)
 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
@@ -20,55 +20,56 @@ section                    address  length [bytes]      (dec)  Description
 -------                 ----------  -------------------------  -----------
 .vectors                         0          0x15c         348   
 .text                        0x15c           0x20          32  App's exec code 
-.text                        0x17c         0x1512        5394  App's exec code 
-.text.Dummy_Handler         0x168e            0x2           2   
-.text                       0x1690          0x684        1668  App's exec code 
-.rodata                     0x1d14          0x399         921  Read-only const 
-.text                       0x20ae          0x1ee         494  App's exec code 
-.dinit                      0x229c           0x80         128   
-.text.Reset_Handler         0x231c           0x7e         126   
-.text.__dummy_init_tls      0x239a            0x2           2   
-.text.__libc_start_init     0x239c           0x5c          92   
-.text                       0x23f8           0x40          64  App's exec code 
-.text.__pic32c_data_ini     0x2438           0x34          52   
-.rodata                     0x246c           0x24          36  Read-only const 
-.rodata                     0x2490           0x24          36  Read-only const 
-.text.__dinit_copy          0x24b4           0x1e          30   
-.text.__dummy               0x24d2            0x2           2   
-.rodata                     0x24d4           0x14          20  Read-only const 
-.text.__dinit_clear         0x24e8           0x12          18   
-.rodata                     0x24fc            0x8           8  Read-only const 
-.text.__dummy_decompres     0x2504            0x4           4   
-      Total ROM used  :      0x2505        9477  3.6% of 0x40000
+.text                        0x17c         0x151e        5406  App's exec code 
+.text.Dummy_Handler         0x169a            0x2           2   
+.text                       0x169c          0x730        1840  App's exec code 
+.rodata                     0x1dcc          0x44b        1099  Read-only const 
+.text                       0x2218          0x3e6         998  App's exec code 
+.text.__dummy_init_tls      0x25fe            0x2           2   
+.dinit                      0x2600           0xa0         160   
+.text.Reset_Handler         0x26a0           0x7e         126   
+.text.__dummy               0x271e            0x2           2   
+.text.__libc_start_init     0x2720           0x5c          92   
+.text                       0x277c           0x40          64  App's exec code 
+.text.__pic32c_data_ini     0x27bc           0x34          52   
+.rodata                     0x27f0           0x24          36  Read-only const 
+.rodata                     0x2814           0x24          36  Read-only const 
+.text.__dinit_copy          0x2838           0x1e          30   
+.rodata                     0x2858           0x14          20  Read-only const 
+.text.__dinit_clear         0x286c           0x12          18   
+.rodata                     0x2880            0x8           8  Read-only const 
+.text.__dummy_decompres     0x2888            0x4           4   
+      Total ROM used  :      0x2887       10375  4.0% of 0x40000
         --------------------------------------------------------------------------
-         Total Program Memory used  :      0x2505        9477  3.6% of 0x40000
+         Total Program Memory used  :      0x2887       10375  4.0% of 0x40000
         --------------------------------------------------------------------------
 
 
 RAM Data-Memory Usage
 section                    address  length [bytes]      (dec)  Description
 -------                 ----------  -------------------------  -----------
-.bss                    0x20000000          0x44c        1100  Uninitialized data 
-.bss                    0x2000044c           0x50          80  Uninitialized data 
-.bss                    0x2000049c           0x1e          30  Uninitialized data 
-.data                   0x200004ba            0x1           1  Initialized data 
-.bss                    0x200004bc           0x1c          28  Uninitialized data 
-.bss                    0x200004d8            0x8           8  Uninitialized data 
-.data                   0x200004e0            0x4           4  Initialized data 
-.bss                    0x200004e4            0x4           4  Uninitialized data 
-.bss                    0x200004e8            0x4           4  Uninitialized data 
-.eh_frame               0x200004ec            0x4           4   
-         Total RAM used  :       0x4ef        1263  3.9% of 0x8000
+.bss                    0x20000000          0x84d        2125  Uninitialized data 
+.bss                    0x20000850           0x50          80  Uninitialized data 
+.bss                    0x200008a0           0x1e          30  Uninitialized data 
+.data                   0x200008be            0x1           1  Initialized data 
+.data                   0x200008bf            0x1           1  Initialized data 
+.bss                    0x200008c0           0x1c          28  Uninitialized data 
+.bss                    0x200008dc           0x10          16  Uninitialized data 
+.data                   0x200008ec            0x4           4  Initialized data 
+.bss                    0x200008f0            0x4           4  Uninitialized data 
+.bss                    0x200008f4            0x4           4  Uninitialized data 
+.eh_frame               0x200008f8            0x4           4   
+         Total RAM used  :       0x8f9        2297  7.0% of 0x8000
         --------------------------------------------------------------------------
-            Total Data Memory used  :       0x4ef        1263  3.9% of 0x8000
+            Total Data Memory used  :       0x8f9        2297  7.0% of 0x8000
         --------------------------------------------------------------------------
 
 
 Dynamic Data-Memory Reservation
 section                    address  length [bytes]      (dec)  Description
 -------                 ----------  -------------------------  -----------
-heap                    0x200004f8           0x10          16  Reserved for heap 
-stack                   0x20000520         0x7ad8       31448  Reserved for stack 
+heap                    0x20000900           0x10          16  Reserved for heap 
+stack                   0x20000928         0x76d0       30416  Reserved for stack 
 
         --------------------------------------------------------------------------
 
@@ -76,12 +77,12 @@ Microchip PIC32 Memory-Usage Report By Module
 
         text        data         bss         dec         hex    basename                   filename
 --------------------------------------------------------------------------------
-        5402           1          30        5433        1539    MP2_main.o             build/default/production/MP2_main.o
-        1668           0        1100        2768         ad0    remote_usart.o         build/default/production/remote_usart.o
-        1415           0           8        1423         58f    remote_monitor.o       build/default/production/remote_monitor.o
-         476           0           0         476         1dc    ccYLuZAq.o             C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+        5414           1          30        5445        1545    MP2_main.o             build/default/production/MP2_main.o
+        1840           0        2125        3965         f7d    remote_usart.o         build/default/production/remote_usart.o
+        2097           1          16        2114         842    remote_monitor.o       build/default/production/remote_monitor.o
+         476           0           0         476         1dc    ccWpGrG6.o             C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
+         160           0           0         160          a0    data_init              data_init
          100          12          28         140          8c    crtbegin.o             C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
-         128           0           0         128          80    data_init              data_init
           94           0           0          94          5e    __libc_start_main.o    libc-musl.a
           78           0           4          82          52    data_init.o            libdinit.a
            0           0          80          80          50    libc.o                 libc-musl.a
@@ -92,7 +93,7 @@ Microchip PIC32 Memory-Usage Report By Module
            8           0           0           8           8    crti.o                 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crti.o
            0           0           4           4           4    __environ.o            libc-musl.a
 --------------------------------------------------------------------------------
-        9469          17        1254       10740        29f4    dist/default/production/DP2_Agting.X.production.elf
+       10367          18        2287       12672        3180    dist/default/production/DP2_Agting.X.production.elf
 
 
 Discarded input sections
@@ -155,7 +156,7 @@ LOAD build/default/production/remote_monitor.o
 LOAD build/default/production/remote_usart.o
 LOAD build/default/production/MP2_main.o
                 0x00000001                        __MPLAB_BUILD = 0x1
-LOAD C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+LOAD C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
 START GROUP
 LOAD C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a
 LOAD C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libpic32c.a
@@ -207,7 +208,7 @@ LOAD C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/t
                 0x00000000                        _sfixed = .
  *(.vectors .vectors.* .vectors_default .vectors_default.*)
  .vectors.default
-                0x00000000      0x15c C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+                0x00000000      0x15c C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
                 0x00000000                exception_table
  *(.isr_vector)
  *(.reset*)
@@ -295,7 +296,7 @@ LOAD data_init
  .note          0x00000030       0x18 build/default/production/remote_monitor.o
  .note          0x00000048       0x18 build/default/production/remote_usart.o
  .note          0x00000060       0x18 build/default/production/MP2_main.o
- .note          0x00000078       0x18 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+ .note          0x00000078       0x18 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
  .note          0x00000090       0x18 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
  .note          0x000000a8       0x18 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
  .note          0x000000c0       0x18 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
@@ -318,7 +319,7 @@ LOAD data_init
  .ARM.attributes
                 0x000000b2       0x30 build/default/production/MP2_main.o
  .ARM.attributes
-                0x000000e2       0x30 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+                0x000000e2       0x30 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
  .ARM.attributes
                 0x00000112       0x30 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
  .ARM.attributes
@@ -342,7 +343,7 @@ LOAD data_init
  .comment       0x00000035       0x36 build/default/production/remote_monitor.o
  .comment       0x00000035       0x36 build/default/production/remote_usart.o
  .comment       0x00000035       0x36 build/default/production/MP2_main.o
- .comment       0x00000035       0x36 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+ .comment       0x00000035       0x36 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
  .comment       0x00000035       0x36 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
  .comment       0x00000035       0x36 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
  .comment       0x00000035       0x36 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
@@ -351,36 +352,36 @@ LOAD data_init
  .comment       0x00000035       0x36 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
  .comment       0x00000035       0x36 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_info     0x00000000     0x3b44
- .debug_info    0x00000000      0x270 build/default/production/remote_monitor.o
- .debug_info    0x00000270     0x160e build/default/production/remote_usart.o
- .debug_info    0x0000187e     0x1869 build/default/production/MP2_main.o
- .debug_info    0x000030e7      0x212 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_info    0x000032f9      0x2fb C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_info    0x000035f4      0x276 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
- .debug_info    0x0000386a       0x97 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
- .debug_info    0x00003901      0x117 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_info    0x00003a18      0x12c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_info     0x00000000     0x3d1b
+ .debug_info    0x00000000      0x3c3 build/default/production/remote_monitor.o
+ .debug_info    0x000003c3     0x1688 build/default/production/remote_usart.o
+ .debug_info    0x00001a4b     0x1873 build/default/production/MP2_main.o
+ .debug_info    0x000032be      0x212 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_info    0x000034d0      0x2fb C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_info    0x000037cb      0x276 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
+ .debug_info    0x00003a41       0x97 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
+ .debug_info    0x00003ad8      0x117 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_info    0x00003bef      0x12c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_abbrev   0x00000000      0xbcd
- .debug_abbrev  0x00000000      0x161 build/default/production/remote_monitor.o
- .debug_abbrev  0x00000161      0x23d build/default/production/remote_usart.o
- .debug_abbrev  0x0000039e      0x312 build/default/production/MP2_main.o
- .debug_abbrev  0x000006b0      0x156 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_abbrev  0x00000806      0x133 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_abbrev  0x00000939       0xd4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
- .debug_abbrev  0x00000a0d       0x62 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
- .debug_abbrev  0x00000a6f       0xa5 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_abbrev  0x00000b14       0xb9 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_abbrev   0x00000000      0xc67
+ .debug_abbrev  0x00000000      0x1b9 build/default/production/remote_monitor.o
+ .debug_abbrev  0x000001b9      0x263 build/default/production/remote_usart.o
+ .debug_abbrev  0x0000041c      0x32e build/default/production/MP2_main.o
+ .debug_abbrev  0x0000074a      0x156 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_abbrev  0x000008a0      0x133 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_abbrev  0x000009d3       0xd4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
+ .debug_abbrev  0x00000aa7       0x62 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
+ .debug_abbrev  0x00000b09       0xa5 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_abbrev  0x00000bae       0xb9 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_loc      0x00000000      0xc57
- .debug_loc     0x00000000       0xd4 build/default/production/remote_monitor.o
- .debug_loc     0x000000d4      0x244 build/default/production/remote_usart.o
- .debug_loc     0x00000318      0x540 build/default/production/MP2_main.o
- .debug_loc     0x00000858      0x113 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_loc     0x0000096b       0x5e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_loc     0x000009c9       0xf7 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_loc     0x00000ac0      0x197 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_loc      0x00000000      0xd2d
+ .debug_loc     0x00000000      0x172 build/default/production/remote_monitor.o
+ .debug_loc     0x00000172      0x27c build/default/production/remote_usart.o
+ .debug_loc     0x000003ee      0x540 build/default/production/MP2_main.o
+ .debug_loc     0x0000092e      0x113 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_loc     0x00000a41       0x5e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_loc     0x00000a9f       0xf7 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_loc     0x00000b96      0x197 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
 .debug_aranges  0x00000000      0x128
  .debug_aranges
@@ -402,37 +403,37 @@ LOAD data_init
  .debug_aranges
                 0x00000108       0x20 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_line     0x00000000     0x1b1f
- .debug_line    0x00000000      0x17f build/default/production/remote_monitor.o
- .debug_line    0x0000017f      0x4cf build/default/production/remote_usart.o
- .debug_line    0x0000064e      0xd8b build/default/production/MP2_main.o
- .debug_line    0x000013d9      0x165 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_line    0x0000153e      0x1d4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_line    0x00001712       0xb8 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
- .debug_line    0x000017ca      0x101 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
- .debug_line    0x000018cb      0x11e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_line    0x000019e9      0x136 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_line     0x00000000     0x1c80
+ .debug_line    0x00000000      0x26b build/default/production/remote_monitor.o
+ .debug_line    0x0000026b      0x544 build/default/production/remote_usart.o
+ .debug_line    0x000007af      0xd8b build/default/production/MP2_main.o
+ .debug_line    0x0000153a      0x165 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_line    0x0000169f      0x1d4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_line    0x00001873       0xb8 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
+ .debug_line    0x0000192b      0x101 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
+ .debug_line    0x00001a2c      0x11e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_line    0x00001b4a      0x136 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_str      0x00000000     0x1bc7
- .debug_str     0x00000000     0x1bc7 build/default/production/remote_monitor.o
-                                0x381 (size before relaxing)
- .debug_str     0x00001bc7      0xd1d build/default/production/remote_usart.o
- .debug_str     0x00001bc7     0x1163 build/default/production/MP2_main.o
- .debug_str     0x00001bc7      0x2f4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_str     0x00001bc7      0x3ec C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_str     0x00001bc7      0x357 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
- .debug_str     0x00001bc7      0x257 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
- .debug_str     0x00001bc7      0x285 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_str     0x00001bc7      0x28c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_str      0x00000000     0x1c6f
+ .debug_str     0x00000000     0x1c6f build/default/production/remote_monitor.o
+                                0x41e (size before relaxing)
+ .debug_str     0x00001c6f      0xd64 build/default/production/remote_usart.o
+ .debug_str     0x00001c6f     0x1163 build/default/production/MP2_main.o
+ .debug_str     0x00001c6f      0x2f4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_str     0x00001c6f      0x3ec C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_str     0x00001c6f      0x357 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
+ .debug_str     0x00001c6f      0x257 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
+ .debug_str     0x00001c6f      0x285 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_str     0x00001c6f      0x28c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
-.debug_frame    0x00000000      0x5f8
- .debug_frame   0x00000000       0x90 build/default/production/remote_monitor.o
- .debug_frame   0x00000090      0x164 build/default/production/remote_usart.o
- .debug_frame   0x000001f4      0x33c build/default/production/MP2_main.o
- .debug_frame   0x00000530       0x48 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
- .debug_frame   0x00000578       0x38 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
- .debug_frame   0x000005b0       0x20 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
- .debug_frame   0x000005d0       0x28 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+.debug_frame    0x00000000      0x67c
+ .debug_frame   0x00000000       0xf4 build/default/production/remote_monitor.o
+ .debug_frame   0x000000f4      0x184 build/default/production/remote_usart.o
+ .debug_frame   0x00000278      0x33c build/default/production/MP2_main.o
+ .debug_frame   0x000005b4       0x48 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+ .debug_frame   0x000005fc       0x38 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+ .debug_frame   0x00000634       0x20 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+ .debug_frame   0x00000654       0x28 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
 
 .debug_ranges   0x00000000       0x90
  .debug_ranges  0x00000000       0x18 build/default/production/MP2_main.o
@@ -460,218 +461,219 @@ LOAD data_init
 
 .igot.plt%z5
 
-.text%1         0x0000017c     0x1512
- .text          0x0000017c     0x1512 build/default/production/MP2_main.o
+.text%1         0x0000017c     0x151e
+ .text          0x0000017c     0x151e build/default/production/MP2_main.o
                 0x0000110a                EIC_EXTINT_6_Handler
                 0x00001124                TC0_Handler
                 0x00001224                TC1_Handler
                 0x00001494                main
 
-.text%2         0x00001690      0x684
- .text          0x00001690      0x684 build/default/production/remote_usart.o
-                0x00001804                RemoteUsart_Init
-                0x000019e8                RemoteUsart_TxFree
-                0x00001a26                RemoteUsart_Write
-                0x00001adc                RemoteUsart_ReadByte
-                0x00001b42                RemoteUsart_RxErrorCount
-                0x00001b58                RemoteUsart_RxOverflowCount
-                0x00001b6e                SERCOM3_0_Handler
-                0x00001bf2                SERCOM3_2_Handler
+.bss%2          0x20000000      0x84d
+ .bss           0x20000000      0x84d build/default/production/remote_usart.o
 
-.bss%3          0x20000000      0x44c
- .bss           0x20000000      0x44c build/default/production/remote_usart.o
+.text%3         0x0000169c      0x730
+ .text          0x0000169c      0x730 build/default/production/remote_usart.o
+                0x00001810                RemoteUsart_Init
+                0x00001a00                RemoteUsart_TxFree
+                0x00001a3e                RemoteUsart_Write
+                0x00001b0c                RemoteUsart_ReadByte
+                0x00001b72                RemoteUsart_SetTxAllowed
+                0x00001bfa                RemoteUsart_RxErrorCount
+                0x00001c10                RemoteUsart_RxOverflowCount
+                0x00001c26                SERCOM3_0_Handler
+                0x00001caa                SERCOM3_2_Handler
 
-.rodata%4       0x00001d14      0x399
- .rodata        0x00001d14      0x399 build/default/production/remote_monitor.o
+.rodata%4       0x00001dcc      0x44b
+ .rodata        0x00001dcc      0x44b build/default/production/remote_monitor.o
 
-.text%5         0x000020ae      0x1ee
- .text          0x000020ae      0x1ee build/default/production/remote_monitor.o
-                0x0000220a                RemoteMonitor_Init
-                0x00002230                RemoteMonitor_Poll
+.text%5         0x00002218      0x3e6
+ .text          0x00002218      0x3e6 build/default/production/remote_monitor.o
+                0x000024e2                RemoteMonitor_Init
+                0x00002520                RemoteMonitor_Poll
 
-.dinit%6        0x0000229c       0x80
- .dinit         0x0000229c       0x80 data_init
+.dinit%6        0x00002600       0xa0
+ .dinit         0x00002600       0xa0 data_init
 
 .text.Reset_Handler%7
-                0x0000231c       0x7e
+                0x000026a0       0x7e
  .text.Reset_Handler
-                0x0000231c       0x7e C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
-                0x0000231c                Reset_Handler
+                0x000026a0       0x7e C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
+                0x000026a0                Reset_Handler
 
 .text.__libc_start_init%8
-                0x0000239c       0x5c
+                0x00002720       0x5c
  .text.__libc_start_init
-                0x0000239c       0x5c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
-                0x0000239c                __libc_init_array
+                0x00002720       0x5c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+                0x00002720                __libc_init_array
 
-.bss%9          0x2000044c       0x50
- .bss           0x2000044c       0x50 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
-                0x2000044c                __progname_full
-                0x2000044c                program_invocation_name
-                0x20000450                program_invocation_short_name
-                0x20000450                __progname
-                0x20000454                __sysinfo
-                0x20000458                __hwcap
-                0x2000045c                __libc
+.bss%9          0x20000850       0x50
+ .bss           0x20000850       0x50 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(libc.o)
+                0x20000850                __progname_full
+                0x20000850                program_invocation_name
+                0x20000854                program_invocation_short_name
+                0x20000854                __progname
+                0x20000858                __sysinfo
+                0x2000085c                __hwcap
+                0x20000860                __libc
 
-.text%10        0x000023f8       0x40
- .text          0x000023f8       0x40 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
+.text%10        0x0000277c       0x40
+ .text          0x0000277c       0x40 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
 
 .text.__pic32c_data_initialization%11
-                0x00002438       0x34
+                0x000027bc       0x34
  .text.__pic32c_data_initialization
-                0x00002438       0x34 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
-                0x00002438                __pic32c_data_initialization
-                0x00002438                __pic32_data_init
+                0x000027bc       0x34 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+                0x000027bc                __pic32c_data_initialization
+                0x000027bc                __pic32_data_init
 
-.rodata%12      0x0000246c       0x24
- .rodata        0x0000246c       0x24 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
+.rodata%12      0x000027f0       0x24
+ .rodata        0x000027f0       0x24 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
 
-.rodata%13      0x00002490       0x24
- .rodata        0x00002490       0x24 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtend.o
+.rodata%13      0x00002814       0x24
+ .rodata        0x00002814       0x24 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtend.o
 
-.bss%14         0x2000049c       0x1e
- .bss           0x2000049c       0x1e build/default/production/MP2_main.o
+.bss%14         0x200008a0       0x1e
+ .bss           0x200008a0       0x1e build/default/production/MP2_main.o
 
 .text.__dinit_copy%15
-                0x000024b4       0x1e
+                0x00002838       0x1e
  .text.__dinit_copy
-                0x000024b4       0x1e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
-                0x000024b4                __dinit_copy_needed
-                0x000024b4                __dinit_copy
+                0x00002838       0x1e C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
+                0x00002838                __dinit_copy_needed
+                0x00002838                __dinit_copy
 
-.bss%16         0x200004bc       0x1c
- .bss           0x200004bc       0x1c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
+.bss%16         0x200008c0       0x1c
+ .bss           0x200008c0       0x1c C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
 
-.rodata%17      0x000024d4       0x14
- .rodata        0x000024d4       0x14 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+.rodata%17      0x00002858       0x14
+ .rodata        0x00002858       0x14 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
 
 .text.__dinit_clear%18
-                0x000024e8       0x12
+                0x0000286c       0x12
  .text.__dinit_clear
-                0x000024e8       0x12 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
-                0x000024e8                __dinit_clear
-                0x000024e8                __dinit_clear_needed
+                0x0000286c       0x12 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_clear.o)
+                0x0000286c                __dinit_clear
+                0x0000286c                __dinit_clear_needed
 
-.bss%19         0x200004d8        0x8
- .bss           0x200004d8        0x8 build/default/production/remote_monitor.o
+.bss%19         0x200008dc       0x10
+ .bss           0x200008dc       0x10 build/default/production/remote_monitor.o
 
-.rodata%20      0x000024fc        0x8
- .rodata        0x000024fc        0x8 build/default/production/MP2_main.o
+.rodata%20      0x00002880        0x8
+ .rodata        0x00002880        0x8 build/default/production/MP2_main.o
 
-.data%21        0x200004e0        0x4
- .data          0x200004e0        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
-                0x200004e0                __dso_handle
+.data%21        0x200008ec        0x4
+ .data          0x200008ec        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
+                0x200008ec                __dso_handle
 
-.bss%22         0x200004e4        0x4
- .bss           0x200004e4        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+.bss%22         0x200008f0        0x4
+ .bss           0x200008f0        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
 
 .text.__dummy_decompress%23
-                0x00002504        0x4
+                0x00002888        0x4
  .text.__dummy_decompress
-                0x00002504        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
-                0x00002504                __dinit_decompress
-                0x00002504                __dinit_copy_val_data
-                0x00002504                __dinit_copy_emb
+                0x00002888        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+                0x00002888                __dinit_decompress
+                0x00002888                __dinit_copy_val_data
+                0x00002888                __dinit_copy_emb
 
-.bss%24         0x200004e8        0x4
- .bss           0x200004e8        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
-                0x200004e8                __environ
-                0x200004e8                environ
-                0x200004e8                ___environ
-                0x200004e8                _environ
+.bss%24         0x200008f4        0x4
+ .bss           0x200008f4        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__environ.o)
+                0x200008f4                __environ
+                0x200008f4                environ
+                0x200008f4                ___environ
+                0x200008f4                _environ
 
-.eh_frame%25    0x200004ec        0x4
- .eh_frame      0x200004ec        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtend.o
+.eh_frame%25    0x200008f8        0x4
+ .eh_frame      0x200008f8        0x4 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtend.o
 
 .text.Dummy_Handler%26
-                0x0000168e        0x2
+                0x0000169a        0x2
  .text.Dummy_Handler
-                0x0000168e        0x2 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
-                0x0000168e                SVCall_Handler
-                0x0000168e                SERCOM0_2_Handler
-                0x0000168e                EVSYS_0_Handler
-                0x0000168e                TRNG_Handler
-                0x0000168e                HardFault_Handler
-                0x0000168e                ADC_RESRDY_Handler
-                0x0000168e                TC2_Handler
-                0x0000168e                AC_Handler
-                0x0000168e                DMAC_OTHER_Handler
-                0x0000168e                EIC_EXTINT_5_Handler
-                0x0000168e                SERCOM3_1_Handler
-                0x0000168e                SysTick_Handler
-                0x0000168e                SERCOM4_OTHER_Handler
-                0x0000168e                PendSV_Handler
-                0x0000168e                EVSYS_3_Handler
-                0x0000168e                NonMaskableInt_Handler
-                0x0000168e                TCC1_Handler
-                0x0000168e                EIC_EXTINT_4_Handler
-                0x0000168e                EIC_EXTINT_7_Handler
-                0x0000168e                SERCOM0_OTHER_Handler
-                0x0000168e                TCC0_Handler
-                0x0000168e                SERCOM0_0_Handler
-                0x0000168e                RTC_Handler
-                0x0000168e                SERCOM4_0_Handler
-                0x0000168e                SERCOM1_OTHER_Handler
-                0x0000168e                EVSYS_1_Handler
-                0x0000168e                DMAC_0_Handler
-                0x0000168e                WDT_Handler
-                0x0000168e                TRAM_Handler
-                0x0000168e                EVSYS_NSCHK_Handler
-                0x0000168e                EIC_EXTINT_1_Handler
-                0x0000168e                SERCOM5_0_Handler
-                0x0000168e                EIC_EXTINT_0_Handler
-                0x0000168e                DAC_UNDERRUN_Handler
-                0x0000168e                DAC_EMPTY_Handler
-                0x0000168e                PAC_Handler
-                0x0000168e                USB_Handler
-                0x0000168e                SERCOM4_1_Handler
-                0x0000168e                Dummy_Handler
-                0x0000168e                SERCOM5_1_Handler
-                0x0000168e                DMAC_2_Handler
-                0x0000168e                SERCOM0_1_Handler
-                0x0000168e                SERCOM5_OTHER_Handler
-                0x0000168e                DMAC_1_Handler
-                0x0000168e                TCC3_Handler
-                0x0000168e                TCC2_Handler
-                0x0000168e                EIC_EXTINT_2_Handler
-                0x0000168e                SERCOM1_1_Handler
-                0x0000168e                EVSYS_7_Handler
-                0x0000168e                I2S_Handler
-                0x0000168e                NVMCTRL_Handler
-                0x0000168e                PORT_Handler
-                0x0000168e                SYSTEM_Handler
-                0x0000168e                SERCOM1_0_Handler
-                0x0000168e                SERCOM2_1_Handler
-                0x0000168e                SERCOM1_2_Handler
-                0x0000168e                SERCOM4_2_Handler
-                0x0000168e                EVSYS_4_Handler
-                0x0000168e                SERCOM5_2_Handler
-                0x0000168e                SERCOM2_2_Handler
-                0x0000168e                EIC_EXTINT_3_Handler
-                0x0000168e                SERCOM3_OTHER_Handler
-                0x0000168e                PTC_Handler
-                0x0000168e                EVSYS_6_Handler
-                0x0000168e                EVSYS_5_Handler
-                0x0000168e                EVSYS_2_Handler
-                0x0000168e                SERCOM2_OTHER_Handler
-                0x0000168e                FREQM_Handler
-                0x0000168e                EIC_OTHER_Handler
-                0x0000168e                ADC_OTHER_Handler
-                0x0000168e                DMAC_3_Handler
-                0x0000168e                SERCOM2_0_Handler
+                0x0000169a        0x2 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
+                0x0000169a                SVCall_Handler
+                0x0000169a                SERCOM0_2_Handler
+                0x0000169a                EVSYS_0_Handler
+                0x0000169a                TRNG_Handler
+                0x0000169a                HardFault_Handler
+                0x0000169a                ADC_RESRDY_Handler
+                0x0000169a                TC2_Handler
+                0x0000169a                AC_Handler
+                0x0000169a                DMAC_OTHER_Handler
+                0x0000169a                EIC_EXTINT_5_Handler
+                0x0000169a                SERCOM3_1_Handler
+                0x0000169a                SysTick_Handler
+                0x0000169a                SERCOM4_OTHER_Handler
+                0x0000169a                PendSV_Handler
+                0x0000169a                EVSYS_3_Handler
+                0x0000169a                NonMaskableInt_Handler
+                0x0000169a                TCC1_Handler
+                0x0000169a                EIC_EXTINT_4_Handler
+                0x0000169a                EIC_EXTINT_7_Handler
+                0x0000169a                SERCOM0_OTHER_Handler
+                0x0000169a                TCC0_Handler
+                0x0000169a                SERCOM0_0_Handler
+                0x0000169a                RTC_Handler
+                0x0000169a                SERCOM4_0_Handler
+                0x0000169a                SERCOM1_OTHER_Handler
+                0x0000169a                EVSYS_1_Handler
+                0x0000169a                DMAC_0_Handler
+                0x0000169a                WDT_Handler
+                0x0000169a                TRAM_Handler
+                0x0000169a                EVSYS_NSCHK_Handler
+                0x0000169a                EIC_EXTINT_1_Handler
+                0x0000169a                SERCOM5_0_Handler
+                0x0000169a                EIC_EXTINT_0_Handler
+                0x0000169a                DAC_UNDERRUN_Handler
+                0x0000169a                DAC_EMPTY_Handler
+                0x0000169a                PAC_Handler
+                0x0000169a                USB_Handler
+                0x0000169a                SERCOM4_1_Handler
+                0x0000169a                Dummy_Handler
+                0x0000169a                SERCOM5_1_Handler
+                0x0000169a                DMAC_2_Handler
+                0x0000169a                SERCOM0_1_Handler
+                0x0000169a                SERCOM5_OTHER_Handler
+                0x0000169a                DMAC_1_Handler
+                0x0000169a                TCC3_Handler
+                0x0000169a                TCC2_Handler
+                0x0000169a                EIC_EXTINT_2_Handler
+                0x0000169a                SERCOM1_1_Handler
+                0x0000169a                EVSYS_7_Handler
+                0x0000169a                I2S_Handler
+                0x0000169a                NVMCTRL_Handler
+                0x0000169a                PORT_Handler
+                0x0000169a                SYSTEM_Handler
+                0x0000169a                SERCOM1_0_Handler
+                0x0000169a                SERCOM2_1_Handler
+                0x0000169a                SERCOM1_2_Handler
+                0x0000169a                SERCOM4_2_Handler
+                0x0000169a                EVSYS_4_Handler
+                0x0000169a                SERCOM5_2_Handler
+                0x0000169a                SERCOM2_2_Handler
+                0x0000169a                EIC_EXTINT_3_Handler
+                0x0000169a                SERCOM3_OTHER_Handler
+                0x0000169a                PTC_Handler
+                0x0000169a                EVSYS_6_Handler
+                0x0000169a                EVSYS_5_Handler
+                0x0000169a                EVSYS_2_Handler
+                0x0000169a                SERCOM2_OTHER_Handler
+                0x0000169a                FREQM_Handler
+                0x0000169a                EIC_OTHER_Handler
+                0x0000169a                ADC_OTHER_Handler
+                0x0000169a                DMAC_3_Handler
+                0x0000169a                SERCOM2_0_Handler
 
 .text.__dummy_init_tls%27
-                0x0000239a        0x2
+                0x000025fe        0x2
  .text.__dummy_init_tls
-                0x0000239a        0x2 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
-                0x0000239a                xc32_init_tls
+                0x000025fe        0x2 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
+                0x000025fe                xc32_init_tls
 
 .text.__dummy%28
-                0x000024d2        0x2
- .text.__dummy  0x000024d2        0x2 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
-                0x000024d2                __init_stdio
-                0x000024d2                __init_host
+                0x0000271e        0x2
+ .text.__dummy  0x0000271e        0x2 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libc-musl.a(__libc_start_main.o)
+                0x0000271e                __init_stdio
+                0x0000271e                __init_host
 
 .bss%z6         0x00000000        0x0
  .bss           0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(pic32_data_init_copy.o)
@@ -737,31 +739,31 @@ LOAD data_init
  .text          0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/../../../../pic32c/lib/thumb/v8-m.base/nofp\libdinit.a(data_init.o)
 
 .bss%z27        0x00000000        0x0
- .bss           0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+ .bss           0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
 
 .data%z28       0x00000000        0x0
- .data          0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+ .data          0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
 
 .text%z29       0x00000000        0x0
- .text          0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccYLuZAq.o
+ .text          0x00000000        0x0 C:\Users\LENOVO\AppData\Local\Temp\ccWpGrG6.o
 
-.data%29        0x200004ba        0x1
- .data          0x200004ba        0x1 build/default/production/MP2_main.o
+.data%29        0x200008be        0x1
+ .data          0x200008be        0x1 build/default/production/remote_monitor.o
+
+.data%30        0x200008bf        0x1
+ .data          0x200008bf        0x1 build/default/production/MP2_main.o
 
 .data%z30       0x00000000        0x0
  .data          0x00000000        0x0 build/default/production/remote_usart.o
 
-.data%z31       0x00000000        0x0
- .data          0x00000000        0x0 build/default/production/remote_monitor.o
-
-.eh_frame%z32   0x00000000        0x0
+.eh_frame%z31   0x00000000        0x0
  .eh_frame      0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crtbegin.o
 
-.bss%z33        0x00000000        0x0
+.bss%z32        0x00000000        0x0
  .bss           0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crti.o
 
-.data%z34       0x00000000        0x0
+.data%z33       0x00000000        0x0
  .data          0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crti.o
 
-.text%z35       0x00000000        0x0
+.text%z34       0x00000000        0x0
  .text          0x00000000        0x0 C:/Program Files/Microchip/xc32/v6.00/bin/bin/../../lib/gcc/pic32c/13.2.1/thumb/v8-m.base/nofp/crti.o

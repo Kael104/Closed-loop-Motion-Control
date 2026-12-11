@@ -27,7 +27,7 @@
 #define RU_NVIC_PRIO    3U   // lowest: never delays EIC/TC0 (0) or TC1 (1)
 #define RU_SERCOM       (&(SERCOM3_REGS->USART_INT))
 
-#define RU_TX_SIZE      1024U   // powers of two
+#define RU_TX_SIZE      REMOTE_USART_TX_SIZE   // powers of two (see remote_usart.h)
 #define RU_RX_SIZE      64U
 #define RU_TX_MASK      (RU_TX_SIZE - 1U)
 #define RU_RX_MASK      (RU_RX_SIZE - 1U)
@@ -41,11 +41,16 @@ static volatile uint16_t rx_tail = 0U;   // written only by main loop
 static volatile uint16_t rx_error_count = 0U;
 static volatile uint16_t rx_overflow_count = 0U;
 
+// C2: TX gate. false = terminal absent -> RemoteUsart_Write() refuses
+// everything. Starts false so nothing can be sent after reset.
+static volatile bool     tx_allowed = false;    
+
 void RemoteUsart_Init(void)
 {
     tx_head = 0U; tx_tail = 0U;
     rx_head = 0U; rx_tail = 0U;
     rx_error_count = 0U; rx_overflow_count = 0U;
+    tx_allowed = false;
 
     // 1. APB clock for SERCOM3 (APBCMASK bit 4; on after reset anyway)
     MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_SERCOM3_Msk;
@@ -123,6 +128,7 @@ bool RemoteUsart_Write(const char *data, uint16_t len)
     uint16_t head, i;
 
     if ((data == 0) || (len == 0U)) return true;
+    if (!tx_allowed) return false;                 // C2: terminal absent
     if (len > RemoteUsart_TxFree()) return false;
 
     head = tx_head;
@@ -144,6 +150,29 @@ int16_t RemoteUsart_ReadByte(void)
     byte = rx_buf[tail];
     rx_tail = (uint16_t)((tail + 1U) & RU_RX_MASK);
     return (int16_t)byte;
+}
+
+void RemoteUsart_SetTxAllowed(bool allowed)
+{
+    if (allowed) {
+        tx_allowed = true;
+        return;
+    }
+
+    tx_allowed = false;
+
+    // Drop everything not yet sent. DRE is masked first, so the ISR cannot
+    // touch tx_tail while it is moved here.
+    __disable_irq();
+    RU_SERCOM->SERCOM_INTENCLR = SERCOM_USART_INT_INTFLAG_DRE_Msk;
+    tx_tail = tx_head;
+    __enable_irq();
+
+    // Also empty the 8-byte hardware TX FIFO (FIFOCLR is not enable-
+    // protected; DS60001615 CTRLB description). Only the character already
+    // in the shift register (< 105 us) can still finish.
+    RU_SERCOM->SERCOM_CTRLB |= SERCOM_USART_INT_CTRLB_FIFOCLR_TXFIFO;
+    while (RU_SERCOM->SERCOM_SYNCBUSY & SERCOM_USART_INT_SYNCBUSY_CTRLB_Msk) {}
 }
 
 uint16_t RemoteUsart_RxErrorCount(void)    { return rx_error_count; }
