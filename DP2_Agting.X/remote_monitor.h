@@ -1,6 +1,6 @@
 /*
  * remote_monitor.h
- * EEE 158 DP2 - Remote monitoring terminal (Group C). Current scope: C1-C3.
+ * EEE 158 DP2 - Remote monitoring terminal (Group C). Current scope: C1-C3 (+ D1 debug row).
  */
 #ifndef REMOTE_MONITOR_H
 #define REMOTE_MONITOR_H
@@ -21,9 +21,12 @@ typedef struct {
     uint16_t  user_fx_rpm_x10;   // f(x) as RPM x10 (0..1500)
     int16_t   ramped_rpm_x10;    // C3.5 ramped speed, RPM x10, + = CCW
     rm_dir_t  actual_dir;        // C3.6 actual motor direction
+    uint8_t   expl_ok;           // D1 debug: 1 = last I2C read of the Explorer succeeded
+    uint8_t   expl_pressed;      // D1 debug: EXPL_GP_* bits currently pressed (raw)
 } rm_status_t;
 
 void RemoteMonitor_Init(void);                                  // once at start-up, IRQs masked
 void RemoteMonitor_Poll(uint32_t now_ms, const rm_status_t *st);// non-blocking, every pass
+int  RemoteMonitor_IsPresent(void);                             // C2 state: 1 = terminal present
 
 #endif /* REMOTE_MONITOR_H */

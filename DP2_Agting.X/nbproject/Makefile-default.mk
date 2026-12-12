@@ -51,17 +51,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=remote_monitor.c remote_usart.c MP2_main.c
+SOURCEFILES_QUOTED_IF_SPACED=remote_monitor.c remote_usart.c MP2_main.c explorer_io.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/remote_monitor.o ${OBJECTDIR}/remote_usart.o ${OBJECTDIR}/MP2_main.o
-POSSIBLE_DEPFILES=${OBJECTDIR}/remote_monitor.o.d ${OBJECTDIR}/remote_usart.o.d ${OBJECTDIR}/MP2_main.o.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/remote_monitor.o ${OBJECTDIR}/remote_usart.o ${OBJECTDIR}/MP2_main.o ${OBJECTDIR}/explorer_io.o
+POSSIBLE_DEPFILES=${OBJECTDIR}/remote_monitor.o.d ${OBJECTDIR}/remote_usart.o.d ${OBJECTDIR}/MP2_main.o.d ${OBJECTDIR}/explorer_io.o.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/remote_monitor.o ${OBJECTDIR}/remote_usart.o ${OBJECTDIR}/MP2_main.o
+OBJECTFILES=${OBJECTDIR}/remote_monitor.o ${OBJECTDIR}/remote_usart.o ${OBJECTDIR}/MP2_main.o ${OBJECTDIR}/explorer_io.o
 
 # Source Files
-SOURCEFILES=remote_monitor.c remote_usart.c MP2_main.c
+SOURCEFILES=remote_monitor.c remote_usart.c MP2_main.c explorer_io.c
 
 # Pack Options 
 PACK_COMMON_OPTIONS=-I "${CMSIS_DIR}/CMSIS/Core/Include"
@@ -122,6 +122,12 @@ ${OBJECTDIR}/MP2_main.o: MP2_main.c  .generated_files/flags/default/6c7b3202ece1
 	@${RM} ${OBJECTDIR}/MP2_main.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG   -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -MP -MMD -MF "${OBJECTDIR}/MP2_main.o.d" -o ${OBJECTDIR}/MP2_main.o MP2_main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}/PIC32CM-LS00" ${PACK_COMMON_OPTIONS} 
 	
+${OBJECTDIR}/explorer_io.o: explorer_io.c  .generated_files/flags/default/76fb41a83fc2f0b58507841fc5daa56c4abac83b .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}" 
+	@${RM} ${OBJECTDIR}/explorer_io.o.d 
+	@${RM} ${OBJECTDIR}/explorer_io.o 
+	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG   -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -MP -MMD -MF "${OBJECTDIR}/explorer_io.o.d" -o ${OBJECTDIR}/explorer_io.o explorer_io.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}/PIC32CM-LS00" ${PACK_COMMON_OPTIONS} 
+	
 else
 ${OBJECTDIR}/remote_monitor.o: remote_monitor.c  .generated_files/flags/default/4363dcd32e576f52ae6fd723f35f03bac2dfbbb0 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
@@ -140,6 +146,12 @@ ${OBJECTDIR}/MP2_main.o: MP2_main.c  .generated_files/flags/default/5c63eb6fa047
 	@${RM} ${OBJECTDIR}/MP2_main.o.d 
 	@${RM} ${OBJECTDIR}/MP2_main.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -MP -MMD -MF "${OBJECTDIR}/MP2_main.o.d" -o ${OBJECTDIR}/MP2_main.o MP2_main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}/PIC32CM-LS00" ${PACK_COMMON_OPTIONS} 
+	
+${OBJECTDIR}/explorer_io.o: explorer_io.c  .generated_files/flags/default/8583f15e1f1671310cb9f128fe4f0867e50362be .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+	@${MKDIR} "${OBJECTDIR}" 
+	@${RM} ${OBJECTDIR}/explorer_io.o.d 
+	@${RM} ${OBJECTDIR}/explorer_io.o 
+	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -MP -MMD -MF "${OBJECTDIR}/explorer_io.o.d" -o ${OBJECTDIR}/explorer_io.o explorer_io.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}/PIC32CM-LS00" ${PACK_COMMON_OPTIONS} 
 	
 endif
 

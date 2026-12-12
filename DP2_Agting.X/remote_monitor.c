@@ -1,6 +1,6 @@
 /*
  * remote_monitor.c
- * EEE 158 DP2 - Remote monitoring terminal (Group C). Current scope: C1-C3.
+ * EEE 158 DP2 - Remote monitoring terminal (Group C). Current scope: C1-C3 (+ D1 debug row).
  * Banner layout adapted from the EEE 158 Module 5 USART sample project.
  * Pure ASCII (a subset of UTF-8), so it renders correctly with a UTF-8
  * terminal (C1.2) regardless of MPLAB's source-file encoding.
@@ -23,6 +23,7 @@
 #include <stdbool.h>
 #include "remote_monitor.h"
 #include "remote_usart.h"
+#include "explorer_io.h"
 
 #define RM_KEY_CTRL_E        0x05     // ASCII ENQ, sent by Ctrl+E
 #define RM_RX_BYTES_PER_POLL 16U      // bound work per main-loop pass
@@ -69,17 +70,19 @@ static const char rm_labels[] =
     "Trip reason             :\r\n"
     "Speed setpoint (user)   :\r\n"
     "Ramped speed (+ = CCW)  :\r\n"
-    "Actual direction        :\r\n";
+    "Actual direction        :\r\n"
+    "Explorer I2C (debug)    :\r\n";
 
 // Build fails here if a full refresh (banner + count line + labels +
 // countdown + all field values) can no longer fit in the TX ring;
 // otherwise a refresh would wait forever.
-_Static_assert((sizeof(rm_banner) - 1U) + 16U + (sizeof(rm_labels) - 1U) + 48U + 6U * 64U
+_Static_assert((sizeof(rm_banner) - 1U) + 16U + (sizeof(rm_labels) - 1U) + 48U + 7U * 64U
                <= (REMOTE_USART_TX_SIZE - 1U),
                "full refresh too large for the USART TX ring");
 
 // ---- C3 field table ----
-enum { RM_F_MODE = 0, RM_F_DIRSET, RM_F_TRIP, RM_F_SPEED, RM_F_RAMP, RM_F_ACTDIR, RM_F_COUNT };
+enum { RM_F_MODE = 0, RM_F_DIRSET, RM_F_TRIP, RM_F_SPEED, RM_F_RAMP, RM_F_ACTDIR,
+       RM_F_EXPL, RM_F_COUNT };
 
 static const char *const rm_field_pos[RM_F_COUNT] = {
     "\033[21;27H\033[K",
@@ -88,6 +91,7 @@ static const char *const rm_field_pos[RM_F_COUNT] = {
     "\033[24;27H\033[K",
     "\033[25;27H\033[K",
     "\033[26;27H\033[K",
+    "\033[27;27H\033[K",
 };
 
 #define RM_FIELD_TEXT_MAX 48U
@@ -199,6 +203,19 @@ static uint16_t rm_field_text(uint8_t f, const rm_status_t *st, char *out)
     case RM_F_ACTDIR:
         rm_sb_str(&sb, rm_dir_text(st->actual_dir));
         break;
+    case RM_F_EXPL: {
+        // D1 bring-up aid: shows which expander inputs read as pressed
+        static const char *const names[8] = { "UP", "LEFT", "DOWN", "RIGHT",
+                                              "PUSH", "SW3", "SW2", "SW1" };
+        uint8_t b, any = 0U;
+        if (!st->expl_ok) { rm_sb_str(&sb, "NO RESPONSE (check board / jumpers)"); break; }
+        rm_sb_str(&sb, "OK, pressed:");
+        for (b = 0U; b < 8U; b++) {
+            if (st->expl_pressed & (uint8_t)(1U << b)) { rm_sb_str(&sb, " "); rm_sb_str(&sb, names[b]); any = 1U; }
+        }
+        if (!any) rm_sb_str(&sb, " none");
+        break;
+    }
     default:
         break;
     }
@@ -313,6 +330,11 @@ static void rm_go_absent(void)
 }
 
 // ---------------------------------------------------------------- API
+int RemoteMonitor_IsPresent(void)
+{
+    return rm_present ? 1 : 0;
+}
+
 void RemoteMonitor_Init(void)
 {
     rm_present = false;

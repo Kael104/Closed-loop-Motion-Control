@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include "remote_monitor.h"   // DP2 C1: USART remote terminal
+#include "explorer_io.h"      // DP2 D1: Explorer inputs via I2C (MCP23008)
 
 //Extras 
 #define POT_USE_LINEAR_MAP          0U
@@ -20,9 +21,9 @@
 #define LED_CNANO_PIN  15U // PA15: active-LOW
 #define STEP_PIN       20U // PA20
 #define DIR_PIN        14U // PA14
-#define SW_CW_PIN       1U // PA01 / Explorer SW3
-#define SW_CCW_PIN      0U // PA00 / Explorer SW1
-#define SW_CNANO_PIN   23U // PA23 / board pushbutton: active-LOW
+#define SW_CW_PIN       1U // PA01: DP1 SW3 input; DP2 = ENCFB.PB (no longer read as a switch)
+#define SW_CCW_PIN      0U // PA00: DP1 SW1 input; DP2 = ENCFB.PA (no longer read as a switch)
+#define SW_CNANO_PIN   23U // PA23 / board pushbutton: replaced by EXPL.SW2 in DP2 D1
 #define LED_R_PIN       3U // PA03
 #define LED_G_PIN       6U // PA06
 #define LED_B_PIN       3U // PB03
@@ -59,11 +60,18 @@
 #define POT_BOUNDARY_3         2560U
 #define POT_BOUNDARY_4         3584U
 
-#define EVENT_SW1             0x01U
-#define EVENT_SW3             0x02U
-#define EVENT_CNANO           0x04U
+// DP2 D1: event bits keep their DP1 roles, but the sources are now
+// Explorer inputs read over I2C (see ExplorerInputs_Poll()).
+#define EVENT_SW1             0x01U // LOCAL.CCW = EXPL.JOYSTICK left tilt
+#define EVENT_SW3             0x02U // LOCAL.CW  = EXPL.JOYSTICK right tilt
+#define EVENT_CNANO           0x04U // EXPL.SW2 (replaces PB_CNANO)
+#define EVENT_JPUSH           0x08U // EXPL.JOYSTICK push (D2 Local/Remote)
+#define EVENT_LOCAL_INPUTS    (EVENT_SW1 | EVENT_SW3 | EVENT_CNANO)
 
-typedef enum { STATE_TRIPPED = 0, STATE_LOCAL = 1 } operating_mode_t;
+#define EXPL_POLL_MS            5U   // D1: I2C sample period (debounce = 15 ms of stable samples)
+#define EXPL_RETRY_MS         250U   // D1: back-off after an I2C failure
+
+typedef enum { STATE_TRIPPED = 0, STATE_LOCAL = 1, STATE_REMOTE = 2 } operating_mode_t; // D2: Remote
 typedef enum { DIR_STOPPED = 0, DIR_CLOCKWISE = 1, DIR_COUNTERCLOCKWISE = 2 } motor_direction_t;
 
 // INTERRUPT Handlers
@@ -84,6 +92,9 @@ static void StatusRGB_Off(void);
 static void StatusRGB_Red(void);
 static void StatusRGB_Green(void);
 static void Stepper_Stop(void);
+static void Stepper_StopPulses(uint8_t keep_enabled);
+static void StatusRGB_Blue(void);
+static void StatusRGB_Service1ms(void);
 static void Fault_Latch(void);
 static void Stepper_SetDirection(motor_direction_t direction);
 static void Stepper_ApplySpeed(uint16_t speed_x10);
@@ -114,7 +125,18 @@ static uint16_t accepted_adc = 0U; // analog-value hysteresis
 #endif
 static uint32_t last_ramp_ms = 0U;
 
-static uint8_t button_debounce_ticks[3] = {0U, 0U, 0U};
+static uint8_t button_debounce_ticks[4] = {0U, 0U, 0U, 0U};
+
+// DP2 D1: debounced in TC1 exactly like the DP1 pins were; written by the
+// main loop from the I2C expander (EVENT_* bits, 1 = pressed).
+static volatile uint8_t expl_raw_inputs = 0U;
+static uint8_t  expl_ok = 0U;           // last I2C read succeeded
+static uint8_t  expl_pressed_raw = 0U;  // EXPL_GP_* bits (terminal debug row)
+static uint32_t expl_next_poll_ms = 0U;
+
+// DP2 D2: LED_RGB table needs to know whether the terminal is present
+static volatile uint8_t remote_terminal_present = 0U;
+static uint16_t rgb_phase_ms = 0U;
 static uint8_t nano_press_started_healthy = 0U;
 static uint16_t trip_blink_ticks = 0U;
 static uint8_t trip_led_on = 1U;
@@ -168,6 +190,44 @@ static void StatusRGB_Red(void) {
 static void StatusRGB_Green(void) {
     StatusRGB_Off();
     PORT_SEC_REGS->GROUP[0].PORT_OUTSET = PA_BIT(LED_G_PIN);
+}
+
+// D2: Blue (Remote mode, terminal absent - blinks at 1 Hz).
+static void StatusRGB_Blue(void) {
+    StatusRGB_Off();
+    PORT_SEC_REGS->GROUP[1].PORT_OUTSET = PB_BIT(LED_B_PIN);
+}
+
+// DP2 D2 amended B1 LED table, evaluated every 1 ms from TC1.
+// Two-colour states alternate the two LEDs every 1 ms (50 % each), so the
+// composite brightness is similar to one colour at 100 % (footnote 6).
+//   Tripped                     -> off (A3.2)
+//   EN=1, STEP pulsing          -> red
+//   EN=1, zero speed            -> 750 ms red, 250 ms yellow
+//   EN=0, Local                 -> green
+//   EN=0, Remote, terminal      -> cyan
+//   EN=0, Remote, no terminal   -> blue, 1 Hz blink
+static void StatusRGB_Service1ms(void) {
+    uint8_t alt;
+
+    if (++rgb_phase_ms >= 1000U) rgb_phase_ms = 0U;
+    alt = (uint8_t)(rgb_phase_ms & 1U);
+
+    if (operating_mode == STATE_TRIPPED) {
+        StatusRGB_Off();
+    } else if (PORT_SEC_REGS->GROUP[1].PORT_OUT & PB_BIT(ENABLE_PIN)) {
+        if (step_output_active || (rgb_phase_ms < 750U) || alt) {
+            StatusRGB_Red();
+        } else {
+            StatusRGB_Green();               // red/green alternating = yellow
+        }
+    } else if (operating_mode == STATE_LOCAL) {
+        StatusRGB_Green();
+    } else if (remote_terminal_present) {
+        if (alt) StatusRGB_Green(); else StatusRGB_Blue();   // cyan
+    } else {
+        if (rgb_phase_ms < 500U) StatusRGB_Blue(); else StatusRGB_Off();
+    }
 }
 
 // B1/B2: Configure TC0 to generate the STEP square wave
@@ -306,14 +366,23 @@ static void Stepper_Stop(void) {
     TC0_REGS->COUNT16.TC_CTRLA &= ~0x02UL;
     while (TC0_REGS->COUNT16.TC_SYNCBUSY & 0x02U) {}
     PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(STEP_PIN);
-    
-    if (operating_mode == STATE_LOCAL) {
-        if (requested_direction == DIR_STOPPED) {
-            StatusRGB_Green();
-        } else {
-            StatusRGB_Red();
-        }
-    }
+    // DP2 D2: LED_RGB is now driven only by StatusRGB_Service1ms()
+}
+
+// DP2 D2 (amended B1 table, "Zero-speed" row): stop STEP pulses but keep
+// DRV.EN = 1 while a direction is still commanded. EN is never pulsed low.
+static void Stepper_StopPulses(uint8_t keep_enabled) {
+    if (!keep_enabled) PORT_SEC_REGS->GROUP[1].PORT_OUTCLR = PB_BIT(ENABLE_PIN);
+    step_output_active = 0U;
+    pending_half_period = 0U;
+    TC0_REGS->COUNT16.TC_CTRLA &= ~0x02UL;
+    while (TC0_REGS->COUNT16.TC_SYNCBUSY & 0x02U) {}
+    // A TC0 overflow that was already pending would otherwise run after this
+    // and, seeing step_output_active == 0, drive EN low.
+    TC0_REGS->COUNT16.TC_INTFLAG = 0x10U;
+    NVIC_ClearPendingIRQ(TC0_IRQn);
+    PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(STEP_PIN);
+    if (keep_enabled) PORT_SEC_REGS->GROUP[1].PORT_OUTSET = PB_BIT(ENABLE_PIN);
 }
 
 // B1/B4: Set the direction pin before starting steps in the new direction.
@@ -340,7 +409,7 @@ static void Stepper_ApplySpeed(uint16_t speed_x10) {
     }
 
     if (speed_x10 < MIN_RUNNING_SPEED_X10) {
-        Stepper_Stop();
+        Stepper_StopPulses(requested_direction != DIR_STOPPED); // D2 zero-speed: EN stays 1
     } else {
         half_counts = SpeedToHalfPeriodCounts(speed_x10);
         if (!step_output_active) {
@@ -358,7 +427,6 @@ static void Stepper_ApplySpeed(uint16_t speed_x10) {
         } else {
             pending_half_period = half_counts;
         }
-        StatusRGB_Red();
     }
     __enable_irq();
 }
@@ -427,10 +495,9 @@ static void DirectionButtons_Update(uint8_t pressed, uint8_t events) {
     two_buttons = pressed & (EVENT_SW1 | EVENT_SW3);
 
     if (!direction_input_armed) {
-        uint32_t input_a = PORT_SEC_REGS->GROUP[0].PORT_IN;
-        uint32_t release_mask = PA_BIT(SW_CCW_PIN) | PA_BIT(SW_CW_PIN) | PA_BIT(SW_CNANO_PIN);
+        // DP2 D1: "all released" now comes from the Explorer (I2C) raw state
         if (two_buttons == 0U && !(pressed & EVENT_CNANO) &&
-            (input_a & release_mask) == release_mask) direction_input_armed = 1U;
+            (expl_raw_inputs & EVENT_LOCAL_INPUTS) == 0U) direction_input_armed = 1U;
         return;
     }
 
@@ -483,7 +550,6 @@ static void LocalMode_Enter(void) { // Dapat walang command na mareuse from befo
     pending_button_events = 0U;
     direction_input_armed = 0U; // Must see all direction buttons released
     operating_mode = STATE_LOCAL;
-    StatusRGB_Green();
     PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(LED_CNANO_PIN); // Active-LOW: on.
     last_ramp_ms = elapsed_ms;
 }
@@ -529,9 +595,7 @@ void __attribute__((interrupt())) TC1_Handler(void) {
     if ((PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) == 0U &&
         operating_mode != STATE_TRIPPED) Fault_Latch();
 
-    if (!(PORT_SEC_REGS->GROUP[0].PORT_IN & PA_BIT(SW_CCW_PIN))) raw |= EVENT_SW1;
-    if (!(PORT_SEC_REGS->GROUP[0].PORT_IN & PA_BIT(SW_CW_PIN))) raw |= EVENT_SW3;
-    if ((PORT_SEC_REGS->GROUP[0].PORT_IN & PA_BIT(SW_CNANO_PIN)) == 0U) raw |= EVENT_CNANO;
+    raw = expl_raw_inputs; // DP2 D1: Explorer inputs sampled over I2C by the main loop
 
     if ((raw & EVENT_CNANO) && !(debounced_button_state & EVENT_CNANO) &&
         button_debounce_ticks[2] == 0U) {
@@ -545,6 +609,7 @@ void __attribute__((interrupt())) TC1_Handler(void) {
         edges |= EVENT_CNANO;
         nano_press_healthy_at_event = nano_press_started_healthy;
     }
+    if (ButtonDebounce_Update(3U, (raw & EVENT_JPUSH) != 0U)) edges |= EVENT_JPUSH;
     pending_button_events |= edges;
 
     if (operating_mode == STATE_TRIPPED) {
@@ -562,6 +627,58 @@ void __attribute__((interrupt())) TC1_Handler(void) {
         trip_blink_ticks = 0U;
         trip_led_on = 1U;
     }
+
+    StatusRGB_Service1ms(); // DP2 D2 LED_RGB table
+}
+
+// ===== DP2 D1: Explorer inputs over I2C =====
+// Samples I/O Expander 2 every EXPL_POLL_MS and maps it onto the DP1 event
+// bits. TC1 debounces them (BUTTON_DEBOUNCE_MS of stable input). On any I2C
+// failure every input is treated as RELEASED (safe) and retried later.
+static void ExplorerInputs_Poll(uint32_t now_ms) {
+    uint8_t pressed = 0U;
+    uint8_t raw = 0U;
+
+    if ((int32_t)(now_ms - expl_next_poll_ms) < 0) return;
+
+    if (ExplorerIO_ReadPressed(&pressed)) {
+        expl_ok = 1U;
+        expl_next_poll_ms = now_ms + EXPL_POLL_MS;
+        if (pressed & EXPL_GP_J_LEFT)  raw |= EVENT_SW1;   // LOCAL.CCW
+        if (pressed & EXPL_GP_J_RIGHT) raw |= EVENT_SW3;   // LOCAL.CW
+        if (pressed & EXPL_GP_SW2)     raw |= EVENT_CNANO; // replaces PB_CNANO
+        if (pressed & EXPL_GP_J_PUSH)  raw |= EVENT_JPUSH;
+    } else {
+        expl_ok = 0U;
+        pressed = 0U;
+        expl_next_poll_ms = now_ms + EXPL_RETRY_MS;
+    }
+    expl_pressed_raw = pressed;
+    expl_raw_inputs = raw;   // single byte write: atomic w.r.t. TC1
+}
+
+// ===== DP2 D2: joystick push toggles Local <-> Remote =====
+// Effective only if: not Tripped, motor disabled (DRV.EN = 0), and no other
+// input (tilts, SW2) is active.
+static void ControlMode_TogglePush(uint8_t pressed) {
+    uint8_t others = (uint8_t)((pressed | expl_raw_inputs) & EVENT_LOCAL_INPUTS);
+
+    if (others != 0U) return;
+
+    __disable_irq();
+    if ((PORT_SEC_REGS->GROUP[1].PORT_OUT & PB_BIT(ENABLE_PIN)) == 0U) {
+        if (operating_mode == STATE_LOCAL) {
+            requested_direction = DIR_STOPPED;
+            active_direction = DIR_STOPPED;
+            ramped_speed_x10 = 0U;
+            pot_speed_target_x10 = 0U;
+            direction_input_armed = 0U;
+            operating_mode = STATE_REMOTE;
+        } else if (operating_mode == STATE_REMOTE) {
+            LocalMode_Enter();   // fresh Local: stopped, inputs must be released first
+        }
+    }
+    __enable_irq();
 }
 
 // ===== DP2 C3: terminal status snapshot (read-only view of DP1 state) =====
@@ -594,9 +711,12 @@ static void RemoteStatus_Build(rm_status_t *st) {
     motor_direction_t act = active_direction;
     uint16_t ramp = ramped_speed_x10;
 
-    st->mode = (operating_mode == STATE_TRIPPED) ? RM_MODE_TRIPPED : RM_MODE_LOCAL;
+    operating_mode_t mode = operating_mode;
+
+    st->mode = (mode == STATE_TRIPPED) ? RM_MODE_TRIPPED :
+               (mode == STATE_REMOTE)  ? RM_MODE_REMOTE  : RM_MODE_LOCAL;
     st->dir_setpoint = RemoteStatus_Dir(requested_direction);
-    st->trip_reason = (operating_mode == STATE_TRIPPED) ? RM_TRIP_EXTERNAL : RM_TRIP_NONE;
+    st->trip_reason = (mode == STATE_TRIPPED) ? RM_TRIP_EXTERNAL : RM_TRIP_NONE;
     st->user_x_pct = (uint8_t)(((uint32_t)display_pot_adc * 100UL + ADC_MAX / 2U) / ADC_MAX);
     st->user_fx_rpm_x10 = display_fx_x10;
     st->user_fx_pct = (uint8_t)(((uint32_t)display_fx_x10 * 100UL + MAX_SPEED_X10 / 2U) / MAX_SPEED_X10);
@@ -608,6 +728,8 @@ static void RemoteStatus_Build(rm_status_t *st) {
         st->ramped_rpm_x10 = 0;
     }
     st->actual_dir = step_output_active ? RemoteStatus_Dir(act) : RM_DIR_OFF;
+    st->expl_ok = expl_ok;
+    st->expl_pressed = expl_pressed_raw;
 }
 
 // Main loop: initialize safely, then process button events and speed requests.
@@ -625,6 +747,7 @@ int main(void) {
     PotADC_Init();
     FaultInput_Init();
     RemoteMonitor_Init();   // DP2 C1: SERCOM3 115200 8-O-2 (IRQs still masked here)
+    expl_ok = ExplorerIO_Init() ? 1U : 0U;   // DP2 D1: SERCOM2 I2C + MCP23008 (retried if absent)
     Interrupts_Init();
 
     Fault_Latch();
@@ -636,6 +759,8 @@ int main(void) {
     __enable_irq();
 
     while (1) {
+        ExplorerInputs_Poll(elapsed_ms);   // DP2 D1: I2C sample (bounded time)
+
         __disable_irq();
         events = pending_button_events;
         pending_button_events = 0U;
@@ -654,11 +779,14 @@ int main(void) {
                     }
                     __enable_irq();
                 }
-            } else {
+            } else if (operating_mode == STATE_LOCAL) {
                 requested_direction = DIR_STOPPED;
                 direction_input_armed = 0U; // No restart from held direction button.
             }
+            // DP2 D3.1: in Remote mode SW2 (a Local-mode signal) has no effect
         }
+
+        if (events & EVENT_JPUSH) ControlMode_TogglePush(pressed);   // DP2 D2
 
         if (operating_mode == STATE_LOCAL) {
             DirectionButtons_Update(pressed, events);
@@ -680,12 +808,16 @@ int main(void) {
             pot_speed_target_x10 = 0U;
             last_ramp_ms = elapsed_ms;
 
-            // DP2 C3: keep the displayed user setpoint live outside Local mode.
+            // DP2 C3: keep the displayed user setpoint live while Tripped.
             // Display only -- pot_speed_target_x10 stays 0 here.
-            adc = PotADC_Read();
-            RemoteStatus_UpdatePot(adc, Potentiometer_TargetSpeed(adc));
+            // DP2 D3.1: in Remote mode the potentiometer is ignored entirely.
+            if (operating_mode == STATE_TRIPPED) {
+                adc = PotADC_Read();
+                RemoteStatus_UpdatePot(adc, Potentiometer_TargetSpeed(adc));
+            }
         }
 
+        remote_terminal_present = (uint8_t)RemoteMonitor_IsPresent();   // DP2 D2 LED table
         RemoteStatus_Build(&remote_status);
         RemoteMonitor_Poll(elapsed_ms, &remote_status);   // DP2 C1-C3: terminal service
     }

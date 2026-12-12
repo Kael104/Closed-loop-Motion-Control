@@ -6,6 +6,7 @@
                    projectFiles="true">
       <itemPath>remote_monitor.h</itemPath>
       <itemPath>remote_usart.h</itemPath>
+      <itemPath>explorer_io.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -22,6 +23,7 @@
       <itemPath>remote_monitor.c</itemPath>
       <itemPath>remote_usart.c</itemPath>
       <itemPath>MP2_main.c</itemPath>
+      <itemPath>explorer_io.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <projectmakefile>Makefile</projectmakefile>

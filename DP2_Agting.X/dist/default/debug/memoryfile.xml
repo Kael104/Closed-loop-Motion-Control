@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project>
-  <executable name="dist/default/production/DP2_Agting.X.production.elf">
+  <executable name="dist/default/debug/DP2_Agting.X.debug.elf">
     <memory name="program">
       <units>bytes</units>
       <length>262144</length>
-      <used>13117</used>
-      <free>249027</free>
+      <used>16117</used>
+      <free>246027</free>
     </memory>
     <memory name="data">
       <units>bytes</units>
       <length>32768</length>
-      <used>2639</used>
-      <free>30129</free>
+      <used>2710</used>
+      <free>30058</free>
     </memory>
   </executable>
 </project>
