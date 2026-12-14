@@ -23,6 +23,9 @@ typedef struct {
     rm_dir_t  actual_dir;        // C3.6 actual motor direction
     uint8_t   expl_ok;           // D1 debug: 1 = last I2C read of the Explorer succeeded
     uint8_t   expl_pressed;      // D1 debug: EXPL_GP_* bits currently pressed (raw)
+    uint8_t   ntrip_state;       // A2 debug: 0 = no signal, 1 = out of tolerance, 2 = OK
+    uint16_t  ntrip_high_x10us;  // A2 debug: last T_high in 0.1 us
+    uint16_t  ntrip_low_x10us;   // A2 debug: last T_low  in 0.1 us
 } rm_status_t;
 
 void RemoteMonitor_Init(void);                                  // once at start-up, IRQs masked

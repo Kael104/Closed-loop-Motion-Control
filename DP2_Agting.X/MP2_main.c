@@ -28,7 +28,7 @@
 #define LED_G_PIN       6U // PA06
 #define LED_B_PIN       3U // PB03
 #define POT_PIN         2U // PB02: ADC AIN10
-#define TRIP_PIN       22U // PB22: nTRIP / EIC EXTINT6
+#define TRIP_PIN       22U // PB22: nTRIP / EIC EXTINT6 -> EVSYS -> TC2 capture (DP2)
 #define ENABLE_PIN     23U // PB23: enable is active-HIGH
 
 // Shortcuts to generate a bit mask for setting/clearing pins
@@ -68,6 +68,31 @@
 #define EVENT_JPUSH           0x08U // EXPL.JOYSTICK push (D2 Local/Remote)
 #define EVENT_LOCAL_INPUTS    (EVENT_SW1 | EVENT_SW3 | EVENT_CNANO)
 
+// ===== DP2 A2 (amended): DRV.nTRIP is a 67 %-duty, 3.74 kHz square wave =====
+// Inactive (healthy) only if BOTH T_high and T_low are within +/-5 % of
+// nominal. TC2 measures them in hardware (PPW capture, 0.25 us resolution).
+//   T     = 1 / 3740 Hz      = 267.38 us = 1069.5 counts @ 4 MHz
+//   T_high = 0.67 T          = 179.14 us =  716.6 counts -> [681, 752]
+//   T_low  = 0.33 T          =  88.24 us =  352.9 counts -> [336, 370]
+#define NTRIP_TC_HZ             4000000UL
+#define NTRIP_FREQ_HZ           3740UL
+#define NTRIP_DUTY_PCT          67UL
+#define NTRIP_TOL_PCT           5UL
+#define NTRIP_HIGH_NOM_X10      ((NTRIP_TC_HZ * 10UL * NTRIP_DUTY_PCT + NTRIP_FREQ_HZ * 50UL) / (NTRIP_FREQ_HZ * 100UL))
+#define NTRIP_LOW_NOM_X10       ((NTRIP_TC_HZ * 10UL * (100UL - NTRIP_DUTY_PCT) + NTRIP_FREQ_HZ * 50UL) / (NTRIP_FREQ_HZ * 100UL))
+#define NTRIP_WIN_MIN(nom_x10)  (((nom_x10) * (100UL - NTRIP_TOL_PCT) + 999UL) / 1000UL)  // ceil
+#define NTRIP_WIN_MAX(nom_x10)  (((nom_x10) * (100UL + NTRIP_TOL_PCT)) / 1000UL)          // floor
+#define NTRIP_HIGH_MIN          NTRIP_WIN_MIN(NTRIP_HIGH_NOM_X10)
+#define NTRIP_HIGH_MAX          NTRIP_WIN_MAX(NTRIP_HIGH_NOM_X10)
+#define NTRIP_LOW_MIN           NTRIP_WIN_MIN(NTRIP_LOW_NOM_X10)
+#define NTRIP_LOW_MAX           NTRIP_WIN_MAX(NTRIP_LOW_NOM_X10)
+#define NTRIP_BAD_TO_TRIP       3U   // consecutive bad periods -> active (~0.8 ms, ignores 1-2 glitches)
+#define NTRIP_GOOD_TO_CLEAR     8U   // consecutive good periods -> inactive (~2.1 ms)
+#define NTRIP_STARTUP_MS        10U  // A1.1: time allowed to qualify nTRIP after reset
+#define NTRIP_EVSYS_CH          0U   // EVSYS channel EIC EXTINT6 -> TC2
+#define NTRIP_EVGEN_EXTINT6     23U  // EVSYS generator: EIC EXTINT0..15 = 17..32 (DS60001615)
+#define NTRIP_EVUSER_TC2        17U  // EVSYS user: TC2 EVU (DS60001615 Table 32-5)
+
 #define EXPL_POLL_MS            5U   // D1: I2C sample period (debounce = 15 ms of stable samples)
 #define EXPL_RETRY_MS         250U   // D1: back-off after an I2C failure
 
@@ -77,7 +102,7 @@ typedef enum { DIR_STOPPED = 0, DIR_CLOCKWISE = 1, DIR_COUNTERCLOCKWISE = 2 } mo
 // INTERRUPT Handlers
 void __attribute__((interrupt())) TC0_Handler(void);
 void __attribute__((interrupt())) TC1_Handler(void);
-void __attribute__((interrupt())) EIC_EXTINT_6_Handler(void);
+void __attribute__((interrupt())) TC2_Handler(void);  // DP2: nTRIP T_high/T_low capture
 
 // LOGIC and INIT FUNCTIONS
 static void BoardPins_Init(void);
@@ -138,6 +163,14 @@ static uint32_t expl_next_poll_ms = 0U;
 static volatile uint8_t remote_terminal_present = 0U;
 static uint16_t rgb_phase_ms = 0U;
 static uint8_t nano_press_started_healthy = 0U;
+
+// DP2 A2: nTRIP qualification (written only by TC2_Handler)
+static volatile uint8_t  ntrip_healthy = 0U;     // 1 = inactive (both widths in tolerance)
+static volatile uint8_t  ntrip_good_count = 0U;
+static volatile uint8_t  ntrip_bad_count = 0U;
+static volatile uint8_t  ntrip_signal_seen = 0U; // 0 = no edges (counter overflowed)
+static volatile uint16_t ntrip_last_high = 0U;   // counts @ 4 MHz
+static volatile uint16_t ntrip_last_low = 0U;
 static uint16_t trip_blink_ticks = 0U;
 static uint8_t trip_led_on = 1U;
 
@@ -274,14 +307,43 @@ static void FaultInput_Init(void) {
     PORT_SEC_REGS->GROUP[1].PORT_PMUX[TRIP_PIN / 2U] =
         (PORT_SEC_REGS->GROUP[1].PORT_PMUX[TRIP_PIN / 2U] & 0xF0U);
 
+    // DP2 A2: EXTINT6 now only produces an EVENT that follows the pin level
+    // (SENSE6 = HIGH, FILTEN6 = 1). No EIC interrupt: a 3.74 kHz input would
+    // otherwise fire it thousands of times per second.
     EIC_SEC_REGS->EIC_CTRLA = 0x01U; // software reset
     while (EIC_SEC_REGS->EIC_SYNCBUSY & 0x01U) {}
-    EIC_SEC_REGS->EIC_CONFIG0 = (0x02UL << 24); // EXTINT6 FALL
+    EIC_SEC_REGS->EIC_CONFIG0 = (0x0CUL << 24); // EXTINT6: SENSE=HIGH (0x4) | FILTEN (0x8)
     EIC_SEC_REGS->EIC_DEBOUNCEN &= ~(1UL << 6);
-    EIC_SEC_REGS->EIC_INTENSET = (1UL << 6);
+    EIC_SEC_REGS->EIC_EVCTRL = (1UL << 6);      // EXTINTEO6
+    EIC_SEC_REGS->EIC_INTENCLR = (1UL << 6);
     EIC_SEC_REGS->EIC_INTFLAG = (1UL << 6);
     EIC_SEC_REGS->EIC_CTRLA = 0x02U;
     while (EIC_SEC_REGS->EIC_SYNCBUSY & 0x02U) {}
+
+    // EVSYS: EIC EXTINT6 -> TC2 EVU. PPW capture needs the ASYNCHRONOUS path.
+    MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_EVSYS_Msk;
+    EVSYS_SEC_REGS->CHANNEL[NTRIP_EVSYS_CH].EVSYS_CHANNEL =
+        EVSYS_CHANNEL_EVGEN(NTRIP_EVGEN_EXTINT6) | EVSYS_CHANNEL_PATH_ASYNCHRONOUS;
+    EVSYS_SEC_REGS->EVSYS_USER[NTRIP_EVUSER_TC2] = (uint8_t)(NTRIP_EVSYS_CH + 1U);
+
+    // TC2: 16-bit, GCLK0 (4 MHz) /1 -> 0.25 us per count. EVACT = PPW:
+    // counter restarts on each rising edge, CC0 = period, CC1 = high time.
+    // No rising edge for 65536 counts (16.4 ms) -> OVF -> nTRIP active.
+    MCLK_REGS->MCLK_APBCMASK |= MCLK_APBCMASK_TC2_Msk;
+    GCLK_REGS->GCLK_PCHCTRL[TC2_GCLK_ID] = 0x00000040UL;
+    while (!(GCLK_REGS->GCLK_PCHCTRL[TC2_GCLK_ID] & 0x40UL)) {}
+
+    TC2_REGS->COUNT16.TC_CTRLA = TC_CTRLA_SWRST_Msk;
+    while (TC2_REGS->COUNT16.TC_SYNCBUSY & TC_SYNCBUSY_SWRST_Msk) {}
+    TC2_REGS->COUNT16.TC_CTRLA = TC_CTRLA_MODE_COUNT16 | TC_CTRLA_PRESCALER_DIV1 |
+                                 TC_CTRLA_CAPTEN0_Msk | TC_CTRLA_CAPTEN1_Msk;
+    TC2_REGS->COUNT16.TC_EVCTRL = TC_EVCTRL_TCEI_Msk | TC_EVCTRL_EVACT_PPW;
+    TC2_REGS->COUNT16.TC_INTFLAG = 0xFFU;
+    TC2_REGS->COUNT16.TC_INTENSET = TC_INTENSET_MC0_Msk | TC_INTENSET_OVF_Msk;
+    TC2_REGS->COUNT16.TC_CTRLA |= TC_CTRLA_ENABLE_Msk;
+    while (TC2_REGS->COUNT16.TC_SYNCBUSY & TC_SYNCBUSY_ENABLE_Msk) {}
+
+    ntrip_healthy = 0U;   // must be proven healthy first
 }
 
 // B3: Configure the potentiometer ADC with AVDD as the reference.
@@ -322,10 +384,11 @@ static uint16_t PotADC_Read(void) {
 // A2/B1/B2: Enable the fault and timer interrupts.
 static void Interrupts_Init(void) {
     __DMB(); //PRIORITIZATION ng interrupts same prio yung Fault and TC0
-    NVIC_SetPriority(EIC_EXTINT_6_IRQn, 0U); // fault is highest priority
+    NVIC_SetPriority(TC2_IRQn, 0U); // DP2: nTRIP capture, fault is highest priority
     NVIC_SetPriority(TC1_IRQn, 1U);
     NVIC_SetPriority(TC0_IRQn, 0U); // same preemption level as fault; avoid stale STEP toggle
-    NVIC_EnableIRQ(EIC_EXTINT_6_IRQn);
+    NVIC_DisableIRQ(EIC_EXTINT_6_IRQn); // DP2: EXTINT6 is event-only now
+    NVIC_EnableIRQ(TC2_IRQn);
     NVIC_EnableIRQ(TC1_IRQn);
     NVIC_EnableIRQ(TC0_IRQn);
 }
@@ -402,7 +465,7 @@ static void Stepper_ApplySpeed(uint16_t speed_x10) {
 
     __disable_irq();
     if ((operating_mode != STATE_LOCAL) ||
-        ((PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) == 0U)) {
+        ((ntrip_healthy) == 0U)) {
         Fault_Latch();
         __enable_irq();
         return;
@@ -520,6 +583,8 @@ static void DirectionButtons_Update(uint8_t pressed, uint8_t events) {
 
 // A2/A3/A6: Force Tripped mode and clear all motor commands without ramping down.
 static void Fault_Latch(void) {
+    uint8_t was_tripped = (operating_mode == STATE_TRIPPED) ? 1U : 0U;
+
     PORT_SEC_REGS->GROUP[1].PORT_OUTCLR = PB_BIT(ENABLE_PIN);
     PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(STEP_PIN);
     step_output_active = 0U;
@@ -535,9 +600,13 @@ static void Fault_Latch(void) {
     pending_button_events = 0U; // Ignore ON presses
     direction_input_armed = 0U;
     StatusRGB_Off();
-    PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(LED_CNANO_PIN); // Active-LOW: on
-    trip_led_on = 1U;
-    trip_blink_ticks = 0U;
+    // DP2: restart the A3 blink only when ENTERING Tripped; repeated trip
+    // events while already Tripped must not disturb the 2 Hz blink.
+    if (!was_tripped) {
+        PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(LED_CNANO_PIN); // Active-LOW: on
+        trip_led_on = 1U;
+        trip_blink_ticks = 0U;
+    }
 }
 
 // A4/A6/B1: Enter Local mode stopped; a fresh direction command is required to make the new Local mode start
@@ -554,10 +623,51 @@ static void LocalMode_Enter(void) { // Dapat walang command na mareuse from befo
     last_ramp_ms = elapsed_ms;
 }
 
-// A2: The nTRIP falling-edge interrupt disables the driver immediately.
-void __attribute__((interrupt())) EIC_EXTINT_6_Handler(void) {
-    EIC_SEC_REGS->EIC_INTFLAG = (1UL << 6);
-    Fault_Latch();
+// DP2 A2: qualify DRV.nTRIP from hardware-captured T_high / T_low.
+// MC0 fires on each rising edge: CC0 = last period, CC1 = last high time.
+// OVF = no rising edge for 16.4 ms (stuck high/low, e.g. 555 held in reset).
+void __attribute__((interrupt())) TC2_Handler(void) {
+    uint8_t flags = TC2_REGS->COUNT16.TC_INTFLAG;
+    uint8_t bad = 0U;
+
+    if (flags & TC_INTFLAG_MC0_Msk) {
+        uint16_t period = TC2_REGS->COUNT16.TC_CC[0];
+        uint16_t high   = TC2_REGS->COUNT16.TC_CC[1];
+        uint16_t low    = (high < period) ? (uint16_t)(period - high) : 0U;
+
+        TC2_REGS->COUNT16.TC_INTFLAG = TC_INTFLAG_MC0_Msk | TC_INTFLAG_MC1_Msk;
+        ntrip_last_high = high;
+        ntrip_last_low = low;
+        ntrip_signal_seen = 1U;
+
+        if ((high >= NTRIP_HIGH_MIN) && (high <= NTRIP_HIGH_MAX) &&
+            (low  >= NTRIP_LOW_MIN)  && (low  <= NTRIP_LOW_MAX)) {
+            ntrip_bad_count = 0U;
+            if (ntrip_good_count < NTRIP_GOOD_TO_CLEAR) ntrip_good_count++;
+            if (ntrip_good_count >= NTRIP_GOOD_TO_CLEAR) ntrip_healthy = 1U;
+        } else {
+            bad = 1U;
+        }
+    }
+    if (flags & TC_INTFLAG_ERR_Msk) {          // capture overrun: treat as bad
+        TC2_REGS->COUNT16.TC_INTFLAG = TC_INTFLAG_ERR_Msk;
+        bad = 1U;
+    }
+    if (flags & TC_INTFLAG_OVF_Msk) {          // no edges at all: immediately active
+        TC2_REGS->COUNT16.TC_INTFLAG = TC_INTFLAG_OVF_Msk;
+        ntrip_signal_seen = 0U;
+        ntrip_bad_count = NTRIP_BAD_TO_TRIP;
+        bad = 1U;
+    }
+
+    if (bad) {
+        ntrip_good_count = 0U;
+        if (ntrip_bad_count < NTRIP_BAD_TO_TRIP) ntrip_bad_count++;
+        if (ntrip_bad_count >= NTRIP_BAD_TO_TRIP) {
+            ntrip_healthy = 0U;
+            if (operating_mode != STATE_TRIPPED) Fault_Latch();
+        }
+    }
 }
 
 // B1/B2: Toggle STEP at the current half-period unless a trip is active.
@@ -566,10 +676,10 @@ void __attribute__((interrupt())) TC0_Handler(void) {
         TC0_REGS->COUNT16.TC_INTFLAG = 0x10U;
 
         if ((operating_mode != STATE_LOCAL) || !step_output_active ||
-            ((PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) == 0U)) {
+            ((ntrip_healthy) == 0U)) {
             PORT_SEC_REGS->GROUP[1].PORT_OUTCLR = PB_BIT(ENABLE_PIN);
             PORT_SEC_REGS->GROUP[0].PORT_OUTCLR = PA_BIT(STEP_PIN);
-            if ((PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) == 0U) Fault_Latch();
+            if ((ntrip_healthy) == 0U) Fault_Latch();
             return;
         }
 
@@ -592,7 +702,7 @@ void __attribute__((interrupt())) TC1_Handler(void) {
     TC1_REGS->COUNT16.TC_INTFLAG = 0x10U;
     elapsed_ms++;
 
-    if ((PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) == 0U &&
+    if ((ntrip_healthy) == 0U &&
         operating_mode != STATE_TRIPPED) Fault_Latch();
 
     raw = expl_raw_inputs; // DP2 D1: Explorer inputs sampled over I2C by the main loop
@@ -600,7 +710,7 @@ void __attribute__((interrupt())) TC1_Handler(void) {
     if ((raw & EVENT_CNANO) && !(debounced_button_state & EVENT_CNANO) &&
         button_debounce_ticks[2] == 0U) {
         nano_press_started_healthy =
-            (PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN)) ? 1U : 0U;
+            (ntrip_healthy) ? 1U : 0U;
     }
 
     if (ButtonDebounce_Update(0U, (raw & EVENT_SW1) != 0U)) edges |= EVENT_SW1;
@@ -730,6 +840,10 @@ static void RemoteStatus_Build(rm_status_t *st) {
     st->actual_dir = step_output_active ? RemoteStatus_Dir(act) : RM_DIR_OFF;
     st->expl_ok = expl_ok;
     st->expl_pressed = expl_pressed_raw;
+    // nTRIP debug: counts @ 4 MHz -> 0.1 us units (x 2.5)
+    st->ntrip_state = !ntrip_signal_seen ? 0U : (ntrip_healthy ? 2U : 1U);
+    st->ntrip_high_x10us = (uint16_t)(((uint32_t)ntrip_last_high * 5UL) / 2UL);
+    st->ntrip_low_x10us  = (uint16_t)(((uint32_t)ntrip_last_low * 5UL) / 2UL);
 }
 
 // Main loop: initialize safely, then process button events and speed requests.
@@ -751,8 +865,15 @@ int main(void) {
     Interrupts_Init();
 
     Fault_Latch();
-    if (ENTER_LOCAL_IF_NO_FAULT &&
-        (PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN))) {
+    last_ramp_ms = elapsed_ms;
+    __enable_irq();
+
+    // DP2 A1.1: nTRIP is a waveform now, so it can only be judged after a
+    // few periods have been captured. Wait up to NTRIP_STARTUP_MS (motor is
+    // disabled, all outputs safe), then enter Local if it is inactive.
+    while ((elapsed_ms < NTRIP_STARTUP_MS) && !ntrip_healthy) {}
+    __disable_irq();
+    if (ENTER_LOCAL_IF_NO_FAULT && ntrip_healthy && (operating_mode == STATE_TRIPPED)) {
         LocalMode_Enter(); // A1.1 permitted if nTRIP is de-asserted.
     }
     last_ramp_ms = elapsed_ms;
@@ -771,10 +892,10 @@ int main(void) {
         if (events & EVENT_CNANO) {
             if (operating_mode == STATE_TRIPPED) {
                 if (nano_healthy_event &&
-                    (PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN))) {
+                    (ntrip_healthy)) {
                     __disable_irq();
                     if ((operating_mode == STATE_TRIPPED) &&
-                        (PORT_SEC_REGS->GROUP[1].PORT_IN & PB_BIT(TRIP_PIN))) {
+                        (ntrip_healthy)) {
                         LocalMode_Enter();
                     }
                     __enable_irq();

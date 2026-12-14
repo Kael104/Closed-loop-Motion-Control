@@ -71,18 +71,19 @@ static const char rm_labels[] =
     "Speed setpoint (user)   :\r\n"
     "Ramped speed (+ = CCW)  :\r\n"
     "Actual direction        :\r\n"
-    "Explorer I2C (debug)    :\r\n";
+    "Explorer I2C (debug)    :\r\n"
+    "DRV.nTRIP (debug)       :\r\n";
 
 // Build fails here if a full refresh (banner + count line + labels +
 // countdown + all field values) can no longer fit in the TX ring;
 // otherwise a refresh would wait forever.
-_Static_assert((sizeof(rm_banner) - 1U) + 16U + (sizeof(rm_labels) - 1U) + 48U + 7U * 64U
+_Static_assert((sizeof(rm_banner) - 1U) + 16U + (sizeof(rm_labels) - 1U) + 48U + 8U * 64U
                <= (REMOTE_USART_TX_SIZE - 1U),
                "full refresh too large for the USART TX ring");
 
 // ---- C3 field table ----
 enum { RM_F_MODE = 0, RM_F_DIRSET, RM_F_TRIP, RM_F_SPEED, RM_F_RAMP, RM_F_ACTDIR,
-       RM_F_EXPL, RM_F_COUNT };
+       RM_F_EXPL, RM_F_NTRIP, RM_F_COUNT };
 
 static const char *const rm_field_pos[RM_F_COUNT] = {
     "\033[21;27H\033[K",
@@ -92,6 +93,7 @@ static const char *const rm_field_pos[RM_F_COUNT] = {
     "\033[25;27H\033[K",
     "\033[26;27H\033[K",
     "\033[27;27H\033[K",
+    "\033[28;27H\033[K",
 };
 
 #define RM_FIELD_TEXT_MAX 48U
@@ -216,6 +218,15 @@ static uint16_t rm_field_text(uint8_t f, const rm_status_t *st, char *out)
         if (!any) rm_sb_str(&sb, " none");
         break;
     }
+    case RM_F_NTRIP:
+        // A2 bring-up aid: measured widths vs nominal 179.1 / 88.2 us (+/-5 %)
+        if (st->ntrip_state == 0U) { rm_sb_str(&sb, "NO SIGNAL (stuck high/low)"); break; }
+        rm_sb_str(&sb, "T_high ");
+        rm_sb_x10(&sb, st->ntrip_high_x10us);
+        rm_sb_str(&sb, " us, T_low ");
+        rm_sb_x10(&sb, st->ntrip_low_x10us);
+        rm_sb_str(&sb, (st->ntrip_state == 2U) ? " us -> OK" : " us -> OUT OF TOL");
+        break;
     default:
         break;
     }
